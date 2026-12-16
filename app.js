@@ -135,18 +135,33 @@
   const countdown=document.querySelector("#new-year-countdown");
   const countdownDate=document.querySelector("#countdown-date");
   const counterNodes=countdown?[...countdown.querySelectorAll("[data-countdown]")]:[];
+  const labelNodes=countdown?[...countdown.querySelectorAll("[data-countdown-label]")]:[];
   const pad=(value,size=2)=>String(value).padStart(size,"0");
+  function russianForm(value,forms){
+    const lastTwo=value%100;
+    const last=value%10;
+    if(lastTwo>=11&&lastTwo<=14)return forms[2];
+    if(last===1)return forms[0];
+    if(last>=2&&last<=4)return forms[1];
+    return forms[2];
+  }
   function updateCountdown(){
     if(!counterNodes.length)return;
     const now=new Date();
-    const year=now.getMonth()===0&&now.getDate()===1?now.getFullYear():now.getFullYear()+1;
-    const target=new Date(year,0,1,0,0,0,0);
+    let target=new Date(now.getFullYear(),0,1,0,0,0,0);
+    if(target<=now)target=new Date(now.getFullYear()+1,0,1,0,0,0,0);
+    const year=target.getFullYear();
     const total=Math.max(0,target.getTime()-now.getTime());
-    const values={
-      days:pad(Math.floor(total/86400000),3),
-      hours:pad(Math.floor((total%86400000)/3600000)),
-      minutes:pad(Math.floor((total%3600000)/60000)),
-      seconds:pad(Math.floor((total%60000)/1000))
+    const days=Math.floor(total/86400000);
+    const hours=Math.floor((total%86400000)/3600000);
+    const minutes=Math.floor((total%3600000)/60000);
+    const seconds=Math.floor((total%60000)/1000);
+    const values={days:pad(days,3),hours:pad(hours),minutes:pad(minutes),seconds:pad(seconds)};
+    const labels={
+      days:russianForm(days,["день","дня","дней"]),
+      hours:russianForm(hours,["час","часа","часов"]),
+      minutes:russianForm(minutes,["минута","минуты","минут"]),
+      seconds:russianForm(seconds,["секунда","секунды","секунд"])
     };
     counterNodes.forEach(node=>{
       const next=values[node.dataset.countdown];
@@ -154,9 +169,11 @@
         node.textContent=next;node.classList.remove("is-ticking");void node.offsetWidth;node.classList.add("is-ticking");
       }
     });
+    labelNodes.forEach(node=>{node.textContent=labels[node.dataset.countdownLabel];});
     if(countdownDate)countdownDate.textContent="До 1 января "+year;
   }
-  updateCountdown();window.setInterval(updateCountdown,1000);
+  updateCountdown();
+  window.setInterval(updateCountdown,1000);
   const currentYear=document.querySelector("#current-year");if(currentYear)currentYear.textContent=String(new Date().getFullYear());
 
   /* Optional snowfall retained from the winter version */
