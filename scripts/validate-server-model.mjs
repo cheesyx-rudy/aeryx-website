@@ -13,7 +13,7 @@ const required = [
   "server1_pcb", "server2_gpu_card_0", "server3_storage_platter_0",
   "server4_nic_board", "server5_storage_platter_0",
   "server6_gpu_card_0", "server7_compute_ram_0",
-  "server4_raised_cover", "server4_cover_stay_left",
+  "server4_top_cover", "server4_top_vent_0",
   "bottom_silver_module_0", "bottom_dark_rib_3"
 ];
 const missing = required.filter(name => !pipe.includes(name));
@@ -25,6 +25,8 @@ if (!/foot_pad_fl = white\(58,58,8,-330,-270,4\)/.test(pipe)) {
   throw new Error("Front-left foot pad is no longer aligned to the floor datum.");
 }
 if (/side_vent_slit_[^' ]*-1/.test(pipe)) throw new Error("Invalid negative identifier in model.");
+if (pipe.includes("server4_raised_cover")) throw new Error("Legacy raised cover can reappear above the closed chassis.");
+if ((pipe.match(/server[1-7]_top_cover =/g) || []).length !== 7) throw new Error("Each chassis must have one seated top cover.");
 console.log("[model-check] Source inventory OK:", required.length, "critical features present");
 console.log("[model-check] Seven chassis elevations and floor datum OK");
 
