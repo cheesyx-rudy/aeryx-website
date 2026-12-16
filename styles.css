@@ -573,3 +573,184 @@ main > section:target {
   .mobile-menu a:active::after { animation: none !important; }
   :root.js-motion .reveal { opacity: 1; transform: none; }
 }
+
+
+/* --------------------------------------------------------------------------
+   LIQUID GLASS LAYER
+   M3 tokens remain the source of color. Only the floating controls below use
+   translucent glass. Main content and normal M3 Surface cards stay opaque.
+   -------------------------------------------------------------------------- */
+:root {
+  --md-sys-glass-tint: color-mix(in srgb, var(--md-sys-color-surface) 68%, transparent);
+  --md-sys-glass-blur: blur(20px) saturate(180%);
+  --md-sys-glass-refraction: blur(20px) saturate(180%) url(#liquid-glass);
+  --md-sys-glass-border: rgba(255, 255, 255, 0.18);
+  --md-sys-glass-edge:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    0 8px 32px rgba(0, 0, 0, 0.1);
+}
+:root[data-theme="light"] {
+  /* 60% tint is enough with dark on-surface labels in light mode. */
+  --md-sys-glass-tint: color-mix(in srgb, var(--md-sys-color-surface) 60%, transparent);
+  --md-sys-glass-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 48%, rgba(255, 255, 255, 0.18));
+}
+
+/* Shared glass material. Applied to Navigation Bar, FAB and mobile dropdown. */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--md-sys-glass-border);
+  background: var(--md-sys-glass-tint);
+  box-shadow: var(--md-sys-glass-edge);
+  -webkit-backdrop-filter: var(--md-sys-glass-blur);
+  backdrop-filter: var(--md-sys-glass-blur);
+  transition:
+    background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    -webkit-backdrop-filter var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    backdrop-filter var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+}
+
+/* Chromium refraction: SVG feTurbulence + feDisplacementMap.
+   This is a lightweight distortion approximation, not a physical IOR shader. */
+:root.liquid-glass-native .liquid-glass-refraction {
+  -webkit-backdrop-filter: blur(20px) saturate(180%) url(#liquid-glass);
+  backdrop-filter: blur(20px) saturate(180%) url(#liquid-glass);
+}
+
+/* Explicit fallback for engines that do not render SVG backdrop refraction. */
+:root.liquid-glass-fallback .liquid-glass-refraction {
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+@supports not (backdrop-filter: blur(20px) saturate(180%) url(#liquid-glass)) {
+  .liquid-glass-refraction {
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+}
+
+/* Specular highlight along the glass surface. Kept separate from content. */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.15) 100%
+  );
+  pointer-events: none;
+}
+.liquid-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Navigation Bar: only the floating dock is refractive. */
+@media (max-width: 680px) {
+  .bottom-nav.liquid-glass {
+    background: var(--md-sys-glass-tint);
+    border-color: var(--md-sys-glass-border);
+    box-shadow: var(--md-sys-glass-edge);
+  }
+  .bottom-nav.liquid-glass > a { color: var(--on-surface); }
+}
+
+/* FAB: keep label contrast against changing content behind the glass. */
+.primary-fab.liquid-glass {
+  color: var(--on-surface);
+  background: var(--md-sys-glass-tint);
+  border-color: var(--md-sys-glass-border);
+  box-shadow: var(--md-sys-glass-edge);
+}
+.primary-fab.liquid-glass::before {
+  z-index: 0;
+  opacity: 1;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.4) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.15) 100%
+  );
+}
+.primary-fab.liquid-glass > * { position: relative; z-index: 1; }
+.primary-fab.liquid-glass::after {
+  z-index: 0;
+  background: currentColor;
+  opacity: 0;
+  clip-path: circle(0% at 50% 50%);
+}
+.primary-fab.liquid-glass:active::after {
+  animation: md3-ripple 420ms var(--md-sys-motion-easing-standard) both;
+}
+.primary-fab.liquid-glass:hover {
+  color: var(--on-surface);
+  background: color-mix(in srgb, var(--md-sys-glass-tint) 92%, var(--primary) 8%);
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 999px color-mix(in srgb, var(--on-surface) 8%, transparent),
+    var(--md-sys-glass-edge);
+}
+.primary-fab.liquid-glass:focus-visible {
+  box-shadow:
+    inset 0 0 0 999px color-mix(in srgb, var(--on-surface) 12%, transparent),
+    var(--md-sys-glass-edge);
+}
+.primary-fab.liquid-glass:active {
+  box-shadow:
+    inset 0 0 0 999px color-mix(in srgb, var(--on-surface) 16%, transparent),
+    var(--md-sys-glass-edge);
+}
+:root.liquid-glass-native .primary-fab.liquid-glass-interactive:hover {
+  -webkit-backdrop-filter: blur(24px) saturate(190%) url(#liquid-glass);
+  backdrop-filter: blur(24px) saturate(190%) url(#liquid-glass);
+}
+:root.liquid-glass-fallback .primary-fab.liquid-glass-interactive:hover {
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+}
+
+/* Dropdown menu: refraction only while the floating panel is open. */
+@media (max-width: 760px) {
+  .mobile-menu.liquid-glass:not([hidden]) {
+    background: var(--md-sys-glass-tint);
+    border-color: var(--md-sys-glass-border);
+    box-shadow: var(--md-sys-glass-edge);
+  }
+}
+
+/* Toast remains a simpler blur-only surface; it does not spend a displacement pass. */
+.toast.visible {
+  background: var(--md-sys-glass-tint);
+  color: var(--on-surface);
+  border: 1px solid var(--md-sys-glass-border);
+  box-shadow: var(--md-sys-glass-edge);
+  -webkit-backdrop-filter: var(--md-sys-glass-blur);
+  backdrop-filter: var(--md-sys-glass-blur);
+}
+
+/* Keep section content on plain M3 Surface; this rule documents the boundary. */
+.hero-summary,
+.subscription-card,
+.network-notice,
+.step-card,
+.community-section {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-glass,
+  .primary-fab.liquid-glass:hover {
+    transition: none !important;
+  }
+}
