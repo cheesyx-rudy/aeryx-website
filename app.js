@@ -14,7 +14,7 @@
 
   const themeColors = {
     dark: "#111318",
-    light: "#f7f7ff",
+    light: "#f8f9fc",
   };
 
   function showToast(message) {
