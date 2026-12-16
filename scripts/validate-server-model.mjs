@@ -18,7 +18,7 @@ const required = [
 ];
 const missing = required.filter(name => !pipe.includes(name));
 if (missing.length) throw new Error("Model inventory is incomplete: " + missing.join(", "));
-if (!/serverZ=\[370,600,830,1060,1290,1520,1750\]/.test(pipe)) {
+if (!/const serverZ\s*=\s*\[370,600,830,1060,1290,1520,1750\]/.test(source)) {
   throw new Error("Seven server elevations changed unexpectedly; review rack spacing.");
 }
 if (!/foot_pad_fl = white\(58,58,8,-330,-270,4\)/.test(pipe)) {
