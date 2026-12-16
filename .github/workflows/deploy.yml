@@ -36,6 +36,11 @@ jobs:
           npm install --no-save --no-package-lock sculta-3d@0.4.7
           node scripts/validate-server-model.mjs
 
+      - name: Validate 3D server geometry
+        run: |
+          npm install --no-save --no-package-lock sculta-3d@0.4.7
+          node scripts/validate-server-model.mjs
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
