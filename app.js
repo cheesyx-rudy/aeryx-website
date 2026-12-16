@@ -167,4 +167,179 @@
     }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
     document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
   }
+
+  // Lightweight canvas snowfall: capped particle count, DPR and frame rate.
+  const snowCanvas = document.querySelector("#snow-canvas");
+  const snowToggle = document.querySelector(".snow-toggle");
+  const snowContext = snowCanvas ? snowCanvas.getContext("2d", { alpha: true }) : null;
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let snowEnabled = true;
+  let snowFrame = 0;
+  let snowWidth = 0;
+  let snowHeight = 0;
+  let snowDpr = 1;
+  let snowLastFrame = 0;
+  let snowflakes = [];
+
+  try {
+    snowEnabled = localStorage.getItem("aeryx-snow") !== "off";
+  } catch {}
+
+  function createSnowflake(startAnywhere = true) {
+    return {
+      x: Math.random() * Math.max(1, snowWidth),
+      y: startAnywhere ? Math.random() * Math.max(1, snowHeight) : -8 - Math.random() * 18,
+      radius: .55 + Math.random() * 1.35,
+      speed: .32 + Math.random() * .82,
+      drift: .18 + Math.random() * .62,
+      phase: Math.random() * Math.PI * 2,
+      opacity: .16 + Math.random() * .38,
+    };
+  }
+
+  function resizeSnowCanvas() {
+    if (!snowCanvas || !snowContext) return;
+
+    snowWidth = Math.max(1, window.innerWidth);
+    snowHeight = Math.max(1, window.innerHeight);
+    snowDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    snowCanvas.width = Math.round(snowWidth * snowDpr);
+    snowCanvas.height = Math.round(snowHeight * snowDpr);
+    snowCanvas.style.width = snowWidth + "px";
+    snowCanvas.style.height = snowHeight + "px";
+    snowContext.setTransform(snowDpr, 0, 0, snowDpr, 0, 0);
+
+    const mobile = window.matchMedia("(max-width: 680px)").matches;
+    const minCount = mobile ? 14 : 20;
+    const maxCount = mobile ? 34 : 66;
+    const targetCount = Math.min(maxCount, Math.max(minCount, Math.round((snowWidth * snowHeight) / 28000)));
+
+    while (snowflakes.length < targetCount) snowflakes.push(createSnowflake(true));
+    if (snowflakes.length > targetCount) snowflakes.length = targetCount;
+  }
+
+  function stopSnow(clearCanvas = true) {
+    if (snowFrame) window.cancelAnimationFrame(snowFrame);
+    snowFrame = 0;
+    snowLastFrame = 0;
+    if (clearCanvas && snowContext) {
+      snowContext.clearRect(0, 0, snowWidth, snowHeight);
+    }
+  }
+
+  function drawSnow(timestamp) {
+    if (!snowEnabled || reducedMotionQuery.matches || document.hidden || !snowContext) {
+      stopSnow();
+      return;
+    }
+
+    if (timestamp - snowLastFrame < 30) {
+      snowFrame = window.requestAnimationFrame(drawSnow);
+      return;
+    }
+
+    const delta = snowLastFrame ? Math.min((timestamp - snowLastFrame) / 16.67, 2.2) : 1;
+    snowLastFrame = timestamp;
+    snowContext.clearRect(0, 0, snowWidth, snowHeight);
+
+    for (const flake of snowflakes) {
+      flake.y += flake.speed * delta;
+      flake.x += (Math.sin(timestamp * .00048 + flake.phase) * flake.drift + .08) * delta;
+
+      if (flake.y > snowHeight + 8) {
+        flake.y = -8;
+        flake.x = Math.random() * snowWidth;
+      }
+      if (flake.x > snowWidth + 8) flake.x = -8;
+      if (flake.x < -8) flake.x = snowWidth + 8;
+
+      snowContext.beginPath();
+      snowContext.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+      snowContext.fillStyle = "rgba(218, 235, 250, " + flake.opacity + ")";
+      snowContext.fill();
+    }
+
+    snowFrame = window.requestAnimationFrame(drawSnow);
+  }
+
+  function updateSnowControl() {
+    if (!snowToggle) return;
+    snowToggle.setAttribute("aria-pressed", String(snowEnabled && !reducedMotionQuery.matches));
+    snowToggle.setAttribute("aria-label", snowEnabled ? "Выключить снег" : "Включить снег");
+    snowToggle.setAttribute("title", snowEnabled ? "Снег включён" : "Снег выключен");
+    snowToggle.disabled = reducedMotionQuery.matches || !snowContext;
+    snowToggle.classList.toggle("snow-paused", !snowEnabled || reducedMotionQuery.matches);
+  }
+
+  function startSnow() {
+    if (!snowCanvas || !snowContext || !snowEnabled || reducedMotionQuery.matches || document.hidden) {
+      stopSnow();
+      updateSnowControl();
+      return;
+    }
+    if (!snowWidth || !snowHeight) resizeSnowCanvas();
+    if (!snowFrame) snowFrame = window.requestAnimationFrame(drawSnow);
+    updateSnowControl();
+  }
+
+  if (snowCanvas && snowContext) {
+    resizeSnowCanvas();
+    updateSnowControl();
+    startSnow();
+
+    window.addEventListener("resize", resizeSnowCanvas, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopSnow();
+      else startSnow();
+    });
+
+    if (snowToggle) {
+      snowToggle.addEventListener("click", () => {
+        if (reducedMotionQuery.matches) return;
+        snowEnabled = !snowEnabled;
+        try { localStorage.setItem("aeryx-snow", snowEnabled ? "on" : "off"); } catch {}
+        if (snowEnabled) startSnow();
+        else {
+          stopSnow();
+          updateSnowControl();
+        }
+      });
+    }
+
+    const handleMotionPreference = () => {
+      if (reducedMotionQuery.matches) stopSnow();
+      else startSnow();
+      updateSnowControl();
+    };
+    if (typeof reducedMotionQuery.addEventListener === "function") {
+      reducedMotionQuery.addEventListener("change", handleMotionPreference);
+    } else if (typeof reducedMotionQuery.addListener === "function") {
+      reducedMotionQuery.addListener(handleMotionPreference);
+    }
+  }
+
+  // Local-date countdown, so the wording remains correct across New Year.
+  const newYearCountdown = document.querySelector("#new-year-countdown");
+  function russianDayWord(value) {
+    const lastTwo = value % 100;
+    const last = value % 10;
+    if (lastTwo >= 11 && lastTwo <= 14) return "дней";
+    if (last === 1) return "день";
+    if (last >= 2 && last <= 4) return "дня";
+    return "дней";
+  }
+  function updateNewYearCountdown() {
+    if (!newYearCountdown) return;
+    const now = new Date();
+    if (now.getMonth() === 0 && now.getDate() === 1) {
+      newYearCountdown.textContent = "С Новым годом!";
+      return;
+    }
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const nextYear = new Date(now.getFullYear() + 1, 0, 1);
+    const days = Math.max(0, Math.ceil((nextYear - today) / 86400000));
+    newYearCountdown.textContent = days + " " + russianDayWord(days) + " до Нового года";
+  }
+  updateNewYearCountdown();
+
 })();
