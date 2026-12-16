@@ -308,11 +308,12 @@
       'top_front_panel = white(770,18,112,0,-352,1980)'
     ];
     for(let side of [-1,1]){
+      const sideName=side<0?"left":"right";
       for(let section=0;section<2;section++){
         const z=section===0?690:1530;
         for(let slot=0;slot<15;slot++){
           const y=-94+slot*13;
-          code.push('side_vent_slit_'+side+'_'+section+'_'+slot+' = metal(4,7,196,'+(side*414)+','+y+','+z+')');
+          code.push('side_vent_slit_'+sideName+'_'+section+'_'+slot+' = metal(4,7,196,'+(side*414)+','+y+','+z+')');
         }
       }
     }
