@@ -364,28 +364,11 @@
         id+'_left_ear_screw = black(12,4,12,-374,-319,'+z+')',
         id+'_right_ear_screw = black(12,4,12,374,-319,'+z+')'
       );
-      if(!isOpen){
-        code.push(id+'_top_cover = dark(690,560,12,0,0,'+(z+98)+')');
-        for(let v=0;v<14;v++){
-          code.push(id+'_top_vent_'+v+' = black(5,55,3,'+(-300+v*45)+',-175,'+(z+105)+')');
-        }
-      }else{
-        // The lifted panel stays parallel to the chassis and rests on two rear stays.
-        code.push(
-          id+'_open_rim_left = metal(10,555,8,-338,0,'+(z+94)+')',
-          id+'_open_rim_right = metal(10,555,8,338,0,'+(z+94)+')',
-          id+'_open_rim_rear = metal(670,10,8,0,284,'+(z+94)+')',
-          id+'_raised_cover = dark(690,560,12,0,0,'+(z+220)+')',
-          id+'_cover_stay_left = metal(8,12,126,-300,255,'+(z+155)+')',
-          id+'_cover_stay_right = metal(8,12,126,300,255,'+(z+155)+')'
-        );
-        for(let group=0;group<5;group++){
-          for(let slit=0;slit<3;slit++){
-            const x=-250+group*125;
-            const y=-220+slit*10;
-            code.push(id+'_raised_cover_vent_'+group+'_'+slit+' = black(48,4,3,'+x+','+y+','+(z+226)+')');
-          }
-        }
+      // Every server uses the same correctly seated top panel. Opening a bay
+      // hides this panel as one assembly, exposing the populated chassis below.
+      code.push(id+'_top_cover = dark(690,560,12,0,0,'+(z+98)+')');
+      for(let v=0;v<14;v++){
+        code.push(id+'_top_vent_'+v+' = black(5,55,3,'+(-300+v*45)+',-175,'+(z+105)+')');
       }
 
       // Identical 2 x 4 face grid, handles, locks and two LEDs in each bay.
@@ -927,10 +910,10 @@
       };
       const next=positions[view];
       if(!next)return;
-      if(view==="top")next.y=Math.max(3.2,distance);
-      else next.multiplyScalar(1);
       camera.position.copy(target).add(next);
-      camera.up.set(0,1,0);
+      // A top-down camera needs a horizontal up vector; using world Y here
+      // would make the view direction and camera up parallel.
+      camera.up.copy(view==="top"?new three.Vector3(0,0,-1):new three.Vector3(0,1,0));
       camera.lookAt(target);
       controls.update();
       document.querySelectorAll("[data-camera-view]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
