@@ -238,6 +238,7 @@
 
   const loading = document.getElementById("server-loading");
   const loadError = document.getElementById("server-load-error");
+  const loadErrorMessage = document.querySelector("#server-load-error span");
   const renderStatus = document.getElementById("server-render-status");
   const powerButton = document.getElementById("server-power-toggle");
   const powerState = document.getElementById("server-power-state");
@@ -767,8 +768,9 @@
     } catch(error) {
       console.error("Aeryx 3D rack model:",error);
       if(loading)loading.hidden=true;
+      if(loadErrorMessage)loadErrorMessage.textContent=error?.message||String(error);
       if(loadError)loadError.hidden=false;
-      if(renderStatus)renderStatus.textContent="Не удалось загрузить модель";
+      if(renderStatus)renderStatus.textContent="Ошибка сборки 3D-модели";
     }
   }
 
