@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6fc">
+  <meta name="description" content="Официальная страница подписок AeryxVPN и AeryxMIX. Основные подписки, партнёрские зеркала, Telegram-каналы и контакт разработчика.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Aeryx — подписки проекта">
+  <meta property="og:description" content="Все подписки AeryxVPN в одном месте. Выберите источник и скопируйте ссылку.">
+  <title>Aeryx — подписки проекта</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    try {
+      const theme = localStorage.getItem("aeryx-theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" aria-label="Aeryx — на главную">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span class="brand-copy"><strong>Aeryx</strong><small>PROJECT HUB</small></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Основная навигация">
+        <a href="#subscriptions">Подписки</a>
+        <a href="#notice">Помощь с импортом</a>
+        <a href="#community">Сообщество</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-button theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему" aria-pressed="false">
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.4 8.4 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="button button-tonal header-telegram" href="https://t.me/AeryxVPN" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a>
+        <button class="icon-button menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-menu" id="mobile-menu" aria-label="Мобильная навигация" hidden>
+      <a href="#subscriptions">Подписки</a><a href="#notice">Помощь с импортом</a><a href="#community">Сообщество</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero section-shell" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> AERYX PROJECT · SUBSCRIPTIONS</div>
+        <h1>Всё нужное.<br><span>В одном месте.</span></h1>
+        <p class="hero-description">Официальные подписки AeryxVPN, AeryxMIX и партнёрские зеркала. Выбери подходящий источник и скопируй ссылку для своего клиента.</p>
+        <div class="hero-actions">
+          <a class="button button-filled" href="#subscriptions">Выбрать подписку <span aria-hidden="true">→</span></a>
+          <a class="button button-text" href="https://t.me/AeryxVPN" target="_blank" rel="noopener noreferrer">Канал проекта</a>
+        </div>
+        <div class="hero-meta"><span class="meta-avatar">A</span><span>Проект AeryxVPN</span><i></i><span>5 доступных источников</span></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-glow"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+        <span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span><span class="orbit-dot dot-three"></span>
+        <div class="art-center"><svg viewBox="0 0 84 84" fill="none"><path d="M42 9 72 66H12L42 9Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="m42 31 18.5 35h-37L42 31Z" fill="currentColor" opacity=".18"/><path d="M29 53h26" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <div class="floating-card floating-card-top"><span class="floating-icon floating-blue">A</span><span><strong>AeryxVPN</strong><small>Основная подписка</small></span><b>✓</b></div>
+        <div class="floating-card floating-card-bottom"><span class="floating-icon floating-violet">M</span><span><strong>AeryxMIX</strong><small>Смешанная подписка</small></span><b>✓</b></div>
+        <div class="art-caption">✦ &nbsp; AERYX NETWORK</div>
+      </div>
+    </section>
+
+    <section class="section-shell subscriptions-section" id="subscriptions">
+      <div class="section-heading">
+        <div><div class="eyebrow">КАТАЛОГ ИСТОЧНИКОВ</div><h2>Выбери свою подписку</h2><p>Пять ссылок, собранных на одной странице.</p></div>
+        <div class="catalog-count"><strong>05</strong><span>источников</span></div>
+      </div>
+      <div class="subscription-grid">
+        <article class="subscription-card card-primary reveal">
+          <div class="card-topline"><span class="category-chip chip-primary">Основная</span><span class="card-index">01 / 05</span></div>
+          <div class="subscription-icon icon-primary">A</div><h3>AeryxVPN</h3><p class="card-description">Основная подписка проекта AeryxVPN.</p>
+          <div class="card-url"><span>Источник подписки</span><code>aeryxvpn-sub.aeryxvpn.workers.dev</code></div>
+          <div class="card-actions"><button class="button button-filled copy-button" type="button" data-copy="https://aeryxvpn-sub.aeryxvpn.workers.dev">▢ &nbsp; Копировать ссылку</button><a class="icon-button open-link" href="https://aeryxvpn-sub.aeryxvpn.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="Открыть AeryxVPN">↗</a></div>
+        </article>
+        <article class="subscription-card card-mix reveal">
+          <div class="card-topline"><span class="category-chip chip-violet">Смешанная</span><span class="card-index">02 / 05</span></div>
+          <div class="subscription-icon icon-violet">M</div><h3>AeryxMIX</h3><p class="card-description">Смешанная подписка с подборкой проектов.</p>
+          <div class="card-url"><span>Источник подписки</span><code>mix.aeryxvpn.workers.dev</code></div>
+          <div class="card-actions"><button class="button button-filled copy-button" type="button" data-copy="https://mix.aeryxvpn.workers.dev">▢ &nbsp; Копировать ссылку</button><a class="icon-button open-link" href="https://mix.aeryxvpn.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="Открыть AeryxMIX">↗</a></div>
+        </article>
+        <article class="subscription-card card-partner reveal">
+          <div class="card-topline"><span class="category-chip chip-teal">Партнёрское зеркало</span><span class="card-index">03 / 05</span></div>
+          <div class="subscription-icon icon-teal">H</div><h3>Халява VPN</h3><p class="card-description">Партнёрское зеркало подписки.</p>
+          <div class="card-url"><span>Источник подписки</span><code>halyavavpnz.aeryxvpn.workers.dev</code></div>
+          <div class="card-actions"><button class="button button-filled copy-button" type="button" data-copy="https://halyavavpnz.aeryxvpn.workers.dev">▢ &nbsp; Копировать ссылку</button><a class="icon-button open-link" href="https://halyavavpnz.aeryxvpn.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="Открыть Халява VPN">↗</a></div>
+        </article>
+        <article class="subscription-card card-partner reveal">
+          <div class="card-topline"><span class="category-chip chip-teal">Партнёрское зеркало</span><span class="card-index">04 / 05</span></div>
+          <div class="subscription-icon icon-coral">H</div><h3>Happ/Incy Keys</h3><p class="card-description">Партнёрское зеркало подписки.</p>
+          <div class="card-url"><span>Источник подписки</span><code>happ-incy-keys.aeryxvpn.workers.dev</code></div>
+          <div class="card-actions"><button class="button button-filled copy-button" type="button" data-copy="https://happ-incy-keys.aeryxvpn.workers.dev">▢ &nbsp; Копировать ссылку</button><a class="icon-button open-link" href="https://happ-incy-keys.aeryxvpn.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="Открыть Happ/Incy Keys">↗</a></div>
+        </article>
+        <article class="subscription-card card-partner reveal">
+          <div class="card-topline"><span class="category-chip chip-teal">Партнёрское зеркало</span><span class="card-index">05 / 05</span></div>
+          <div class="subscription-icon icon-amber">V</div><h3>V2Ключи</h3><p class="card-description">Партнёрское зеркало подписки.</p>
+          <div class="card-url"><span>Источник подписки</span><code>v2keys.aeryxvpn.workers.dev</code></div>
+          <div class="card-actions"><button class="button button-filled copy-button" type="button" data-copy="https://v2keys.aeryxvpn.workers.dev">▢ &nbsp; Копировать ссылку</button><a class="icon-button open-link" href="https://v2keys.aeryxvpn.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="Открыть V2Ключи">↗</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell notice-wrap" id="notice">
+      <div class="network-notice reveal">
+        <div class="notice-icon" aria-hidden="true">!</div>
+        <div class="notice-content">
+          <span class="notice-label">ВАЖНО · CLOUDFLARE</span>
+          <h2>Не получается импортировать подписку через мобильный интернет?</h2>
+          <p>Подписки размещены на инфраструктуре Cloudflare. В некоторых мобильных сетях запросы к Cloudflare могут не проходить, из-за чего клиент не сможет загрузить подписку.</p>
+          <p class="notice-action-text">Попробуй подключиться через <strong>Wi-Fi</strong> или включить <strong>VPN</strong>, а затем повторить импорт.</p>
+        </div>
+        <div class="notice-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
+    <section class="section-shell how-section">
+      <div class="section-heading compact-heading"><div><div class="eyebrow">ВСЁ ПРОСТО</div><h2>Как добавить подписку</h2><p>Три коротких шага — и ссылка у тебя.</p></div></div>
+      <div class="steps-grid">
+        <article class="step-card reveal"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Выбери источник</h3><p>Определи, какая из пяти подписок тебе нужна.</p></article>
+        <article class="step-card reveal"><span class="step-number">02</span><div class="step-icon">▢</div><h3>Скопируй ссылку</h3><p>Нажми «Копировать ссылку» в карточке подписки.</p></article>
+        <article class="step-card reveal"><span class="step-number">03</span><div class="step-icon">↓</div><h3>Добавь в клиент</h3><p>Вставь скопированный адрес в поле добавления подписки.</p></article>
+      </div>
+    </section>
+
+    <section class="community-section" id="community">
+      <div class="section-shell community-inner">
+        <div class="community-copy">
+          <div class="eyebrow">ОСТАВАЙСЯ НА СВЯЗИ</div>
+          <h2>Новости и обновления<br><span>в наших Telegram-каналах.</span></h2>
+          <p>Следи за публикациями AeryxVPN и AeryxMIX, чтобы не пропускать важные изменения проекта.</p>
+        </div>
+        <div class="community-links">
+          <a class="community-link" href="https://t.me/AeryxVPN" target="_blank" rel="noopener noreferrer"><span class="telegram-mark">A</span><span><strong>AeryxVPN</strong><small>Основной канал проекта</small></span><b>↗</b></a>
+          <a class="community-link" href="https://t.me/AeryxMIX" target="_blank" rel="noopener noreferrer"><span class="telegram-mark telegram-mark-mix">M</span><span><strong>AeryxMIX</strong><small>Канал смешанной подписки</small></span><b>↗</b></a>
+          <a class="developer-contact" href="https://t.me/ap_node" target="_blank" rel="noopener noreferrer"><span class="contact-icon">✉</span><span>Разработчик <strong>@ap_node</strong></span><b>↗</b></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="section-shell footer-inner">
+    <a class="footer-brand" href="#top"><span class="footer-logo">A</span><strong>Aeryx</strong></a>
+    <span class="footer-note">Подписки и официальные ссылки проекта.</span>
+    <span class="footer-copy">© <span id="current-year">2026</span> Aeryx Project</span>
+  </div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
