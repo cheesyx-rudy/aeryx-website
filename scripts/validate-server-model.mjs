@@ -3,7 +3,7 @@ import { loadSculta } from "sculta-3d";
 
 const source = fs.readFileSync("app.js", "utf8");
 const start = source.indexOf("  function modelScript() {");
-const end = source.indexOf("  function setStatus(on) {", start);
+const end = source.indexOf("  function toggleServer(key) {", start);
 if (start < 0 || end < 0) throw new Error("modelScript() boundaries not found in app.js");
 
 const pipe = new Function(source.slice(start, end) + "\nreturn modelScript();")();
