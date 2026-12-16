@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=server-3d-2026-12-16e">
+  <link rel="stylesheet" href="./styles.css?v=server-rack-2026-12-16a">
   <script>
     try {
       const theme = localStorage.getItem("aeryx-theme");
@@ -23,7 +23,7 @@
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
   </script>
-  <script src="./app.js?v=server-3d-2026-12-16e" defer></script>
+  <script src="./app.js?v=server-rack-2026-12-16a" defer></script>
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -322,15 +322,15 @@
             </div>
           </div>
 
-          <aside class="server-inspector" aria-label="Управление моделью сервера">
+          <aside class="server-inspector" aria-label="Управление серверной стойкой">
             <div class="server-inspector-heading">
-              <span class="server-inspector-kicker">УПРАВЛЕНИЕ УЗЛОМ</span>
-              <span class="server-inspector-id">AX / 01</span>
+              <span class="server-inspector-kicker">СЕРВЕРНАЯ СТОЙКА</span>
+              <span class="server-inspector-id">RACK / 07</span>
             </div>
 
             <div class="server-power-card">
               <div class="server-power-copy">
-                <span>Питание</span>
+                <span>Общее питание стойки</span>
                 <strong id="server-power-state">Включено</strong>
               </div>
               <button class="server-power-button" id="server-power-toggle" type="button" aria-pressed="true">
@@ -339,25 +339,22 @@
               </button>
             </div>
 
-            <div class="server-control-block">
-              <div class="server-control-title"><span>Аппаратные модули</span><small>4 блока</small></div>
+            <div class="server-control-block server-rack-control">
+              <div class="server-control-title"><span>Серверы в стойке</span><small>7 узлов · 3 / 1 / 3</small></div>
               <div class="server-bay-list">
-                <button class="server-control-button" type="button" data-server-bay="bank1" aria-pressed="false"><span class="server-control-number">01</span><span class="server-control-copy"><strong>CPU / вычисления</strong><small>процессоры · RAM</small></span><span class="server-control-arrow">↗</span></button>
-                <button class="server-control-button" type="button" data-server-bay="bank2" aria-pressed="false"><span class="server-control-number">02</span><span class="server-control-copy"><strong>GPU / ускорители</strong><small>видеокарты · VRAM</small></span><span class="server-control-arrow">↗</span></button>
-                <button class="server-control-button" type="button" data-server-bay="bank3" aria-pressed="false"><span class="server-control-number">03</span><span class="server-control-copy"><strong>HDD / хранилище</strong><small>диски · контроллеры</small></span><span class="server-control-arrow">↗</span></button>
-                <button class="server-control-button" type="button" data-server-bay="bank4" aria-pressed="false"><span class="server-control-number">04</span><span class="server-control-copy"><strong>Сеть / I/O</strong><small>сетевые карты · RAID</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="server1" aria-pressed="false"><span class="server-control-number">01</span><span class="server-control-copy"><strong>Compute / CPU</strong><small>В стойке · выдвинуть</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="server2" aria-pressed="false"><span class="server-control-number">02</span><span class="server-control-copy"><strong>GPU / Accelerators</strong><small>В стойке · выдвинуть</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="server3" aria-pressed="false"><span class="server-control-number">03</span><span class="server-control-copy"><strong>HDD / Storage</strong><small>В стойке · выдвинуть</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="server4" aria-pressed="true"><span class="server-control-number">04</span><span class="server-control-copy"><strong>Core / Network</strong><small>Выдвинут · задвинуть</small></span><span class="server-control-arrow">↙</span></button>
+                <button class="server-control-button" type="button" data-server-bay="server5" aria-pressed="false"><span class="server-control-number">05</span><span class="server-control-copy"><strong>HDD / Storage</strong><small>В стойке · выдвинуть</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="server6" aria-pressed="false"><span class="server-control-number">06</span><span class="server-control-copy"><strong>GPU / Accelerators</strong><small>В стойке · выдвинуть</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="server7" aria-pressed="false"><span class="server-control-number">07</span><span class="server-control-copy"><strong>Compute / CPU</strong><small>В стойке · выдвинуть</small></span><span class="server-control-arrow">↗</span></button>
               </div>
-            </div>
-
-            <div class="server-control-block server-access-block">
-              <div class="server-control-title"><span>Доступ к корпусу</span><small>2 панели</small></div>
-              <button class="server-access-button" type="button" id="server-cover-toggle" aria-pressed="false"><span class="server-access-symbol">↑</span><span><strong>Верхняя крышка</strong><small id="server-cover-label">Снять панель</small></span></button>
-              <button class="server-access-button" type="button" id="server-side-toggle" aria-pressed="false"><span class="server-access-symbol">＋</span><span><strong>Боковая панель</strong><small id="server-side-label">Открыть доступ</small></span></button>
             </div>
 
             <div class="server-inspector-note">
               <span class="server-note-dot"></span>
-              <span>Интерактивная визуализация. Переключатель питания меняет состояние модели и не управляет реальным оборудованием.</span>
+              <span>Каждый сервер выдвигается как единый узел: корпус, плата и все индикаторы движутся вместе. Зелёный показывает питание, янтарный — активность.</span>
             </div>
           </aside>
         </div>
