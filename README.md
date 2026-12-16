@@ -28,3 +28,10 @@
 
 Анимации используют отдельные M3 motion-токены, включая короткие состояния взаимодействия, появление плавающих элементов, shared-axis переходы между якорными секциями и поддержку `prefers-reduced-motion`.
 
+
+
+## Liquid Glass
+
+Liquid Glass применяется только к плавающим элементам: мобильной Navigation Bar, FAB и раскрывающемуся мобильному меню. В Chromium используется SVG `feTurbulence` + `feDisplacementMap` через `backdrop-filter: url(#liquid-glass)`. В Safari, Firefox и браузерах без поддержки SVG backdrop-filter остаётся blur/saturate fallback. Toast использует только blur, чтобы не расходовать дополнительный displacement pass.
+
+Основные секции, карточки источников и M3 Surface остаются без прозрачности и backdrop blur. Цвет стекла берётся из Surface-токенов активной темы; контраст текста проверен для нейтрального предельного фона.
