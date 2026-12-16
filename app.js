@@ -530,97 +530,91 @@
   let audioContext = null;
   let audioMaster = null;
   let audioNoiseSource = null;
+  let audioOscillators = [];
   let audioStarted = false;
+  let audioStopTimer = 0;
+
+  function startAudioGraph() {
+    if (!audioContext || audioStarted) return;
+    const bufferSize = Math.max(1, Math.floor(audioContext.sampleRate * 2));
+    const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+    const data = buffer.getChannelData(0);
+    let brown = 0;
+    for (let i=0;i<bufferSize;i++) {
+      const white = Math.random()*2-1;
+      brown = (brown + 0.018*white) / 1.018;
+      data[i] = brown * 3.5;
+    }
+    const noise = audioContext.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+    const lowPass = audioContext.createBiquadFilter();
+    lowPass.type = "lowpass";
+    lowPass.frequency.value = 210;
+    lowPass.Q.value = 0.55;
+    const highPass = audioContext.createBiquadFilter();
+    highPass.type = "highpass";
+    highPass.frequency.value = 38;
+    const noiseGain = audioContext.createGain();
+    noiseGain.gain.value = 0.22;
+    noise.connect(lowPass);
+    lowPass.connect(highPass);
+    highPass.connect(noiseGain);
+    noiseGain.connect(audioMaster);
+    noise.start();
+    audioNoiseSource = noise;
+
+    [[54,0.10],[91,0.035]].forEach(([frequency,volume])=>{
+      const oscillator = audioContext.createOscillator();
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      const gain = audioContext.createGain();
+      gain.gain.value = volume;
+      oscillator.connect(gain);
+      gain.connect(audioMaster);
+      oscillator.start();
+      audioOscillators.push(oscillator);
+    });
+    audioStarted = true;
+  }
 
   function ensureAudio() {
-    if (audioContext) {
-      if (audioContext.state === "suspended") audioContext.resume().catch(()=>{});
-      return;
-    }
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) return;
     try {
-      audioContext = new AudioCtor();
-      audioMaster = audioContext.createGain();
-      audioMaster.gain.value = 0;
-      audioMaster.connect(audioContext.destination);
-
-      const bufferSize = Math.max(1, Math.floor(audioContext.sampleRate * 2));
-      const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
-      const data = buffer.getChannelData(0);
-      let brown = 0;
-      for (let i=0;i<bufferSize;i++) {
-        const white = Math.random()*2-1;
-        brown = (brown + 0.018*white) / 1.018;
-        data[i] = brown * 3.5;
+      if (!audioContext) {
+        audioContext = new AudioCtor();
+        audioMaster = audioContext.createGain();
+        audioMaster.gain.value = 0;
+        audioMaster.connect(audioContext.destination);
       }
-      const noise = audioContext.createBufferSource();
-      noise.buffer = buffer;
-      noise.loop = true;
-      const lowPass = audioContext.createBiquadFilter();
-      lowPass.type = "lowpass";
-      lowPass.frequency.value = 210;
-      lowPass.Q.value = 0.55;
-      const highPass = audioContext.createBiquadFilter();
-      highPass.type = "highpass";
-      highPass.frequency.value = 38;
-      const noiseGain = audioContext.createGain();
-      noiseGain.gain.value = 0.22;
-      noise.connect(lowPass);
-      lowPass.connect(highPass);
-      highPass.connect(noiseGain);
-      noiseGain.connect(audioMaster);
-      noise.start();
-      audioNoiseSource = noise;
-
-      const hum = audioContext.createOscillator();
-      hum.type = "sine";
-      hum.frequency.value = 54;
-      const humGain = audioContext.createGain();
-      humGain.gain.value = 0.10;
-      hum.connect(humGain);
-      humGain.connect(audioMaster);
-      hum.start();
-
-      const hum2 = audioContext.createOscillator();
-      hum2.type = "sine";
-      hum2.frequency.value = 91;
-      const hum2Gain = audioContext.createGain();
-      hum2Gain.gain.value = 0.035;
-      hum2.connect(hum2Gain);
-      hum2Gain.connect(audioMaster);
-      hum2.start();
-
-      audioStarted = true;
+      if (audioContext.state === "suspended") audioContext.resume().catch(()=>{});
+      startAudioGraph();
       if (powerOn) setPowerAudio(true);
     } catch (error) {
       console.warn("Aeryx server audio unavailable:", error);
-      audioContext = null;
-      audioMaster = null;
     }
   }
 
   function setPowerAudio(on) {
-    if (!audioContext || !audioMaster || !audioStarted) return;
+    if (!audioContext || !audioMaster) return;
     if (audioContext.state === "suspended") audioContext.resume().catch(()=>{});
+    if (on && !audioStarted) startAudioGraph();
     const now = audioContext.currentTime;
     const gain = audioMaster.gain;
     gain.cancelScheduledValues(now);
     gain.setValueAtTime(gain.value, now);
     gain.setTargetAtTime(on ? 0.24 : 0, now, on ? 1.35 : 0.65);
+    if (audioStopTimer) window.clearTimeout(audioStopTimer);
     if (!on) {
-      window.setTimeout(() => {
-        if (!powerOn && audioNoiseSource) {
-          try { audioNoiseSource.stop(); } catch {}
-          audioNoiseSource = null;
-          audioStarted = false;
-          if (audioContext) {
-            audioContext.close().catch(()=>{});
-            audioContext = null;
-            audioMaster = null;
-          }
-        }
-      }, 2400);
+      audioStopTimer = window.setTimeout(() => {
+        if (powerOn || !audioStarted) return;
+        try { audioNoiseSource?.stop(); } catch {}
+        audioOscillators.forEach(oscillator=>{try{oscillator.stop();}catch{}});
+        audioNoiseSource = null;
+        audioOscillators = [];
+        audioStarted = false;
+      }, 2600);
     }
   }
 
