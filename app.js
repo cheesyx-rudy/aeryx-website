@@ -256,7 +256,6 @@
   let lastFrame = 0;
   let powerOn = true;
   let groups = {};
-  let fanGroups = [];
   let ledMeshes = [];
   let initialCamera = null;
   let initialTarget = null;
@@ -357,47 +356,106 @@
           id+'_vent3 = black(5,3,23,'+(x-11)+',-257,'+(z-2)+')',
           'led_'+bank+'_'+(col+1)+' = green(6,4,6,'+(x+30)+',-260,'+(z-25)+')'
         );
-        // Each caddy has a different visible hardware layout, not a blank identical block.
+
+        // Four banks have four separate hardware roles.
         const topZ=z+37;
         code.push(
-          id+'_pcb = board(66,220,3,'+x+',-35,'+topZ+')',
-          id+'_connector = steel(54,12,5,'+x+',-146,'+(topZ+4)+')'
+          id+'_pcb = board(66,220,4,'+x+',-35,'+topZ+')',
+          'led_power_'+bank+'_'+(col+1)+' = cyl(4.8,4,segs=18,axis=y,at=('+(x+26)+',-264,'+(z-25)+')) | color(0.35,0.88,0.59)',
+          'led_activity_'+bank+'_'+(col+1)+' = cyl(3.2,4,segs=18,axis=y,at=('+(x+12)+',-264,'+(z-25)+')) | color(0.95,0.67,0.28)'
         );
-        if(col===0){
+
+        if(bank===1){
+          // CPU compute sled: processor package, cooler and memory banks.
           code.push(
-            id+'_ssd_controller = black(28,34,7,'+(x-12)+',-24,'+(topZ+7)+')',
-            id+'_ssd_nand1 = black(18,26,5,'+(x+17)+',-65,'+(topZ+6)+')',
-            id+'_ssd_nand2 = black(18,26,5,'+(x+17)+',-28,'+(topZ+6)+')',
-            id+'_ssd_nand3 = black(18,26,5,'+(x-17)+',14,'+(topZ+6)+')',
-            id+'_ssd_cap = steel(8,12,8,'+(x-21)+',70,'+(topZ+7)+')'
+            id+'_cpu_socket = black(42,46,5,'+x+',-24,'+(topZ+5)+')',
+            id+'_cpu_package = steel(30,32,6,'+x+',-24,'+(topZ+10)+')',
+            id+'_cpu_top = pale(26,28,3,'+x+',-24,'+(topZ+14)+')',
+            id+'_cpu_cooler_base = graphite(48,58,8,'+x+',-24,'+(topZ+20)+')',
+            id+'_cpu_cooler_cap = steel(42,51,3,'+x+',-24,'+(topZ+25)+')',
+            id+'_memory_spine = board(60,4,4,'+x+',76,'+(topZ+4)+')'
           );
-        }else if(col===1){
+          for(let ram=0;ram<4;ram++){
+            const rx=x-24+ram*16;
+            code.push(
+              id+'_dimm_'+ram+' = board(8,68,3,'+rx+',72,'+(topZ+7)+')',
+              id+'_dimm_chip_'+ram+' = black(6,10,4,'+rx+',53,'+(topZ+11)+')',
+              id+'_dimm_chip_b_'+ram+' = black(6,10,4,'+rx+',88,'+(topZ+11)+')'
+            );
+          }
+          for(let fin=0;fin<7;fin++){
+            code.push(id+'_cpu_fin_'+fin+' = steel(3,49,9,'+(x-18+fin*6)+',-24,'+(topZ+31)+')');
+          }
+        }else if(bank===2){
+          // GPU accelerator sled: full-length cards, GPU dies and VRAM.
           code.push(
-            id+'_hdd_platter = cyl(27,3,segs=40,axis=z,at=('+x+',-10,'+(topZ+5)+')) | color(0.69,0.72,0.78)',
-            id+'_hdd_hub = cyl(8,5,segs=24,axis=z,at=('+x+',-10,'+(topZ+9)+')) | color(0.24,0.28,0.35)',
-            id+'_hdd_arm = steel(4,72,3,'+(x+12)+',-47,'+(topZ+8)+')',
-            id+'_hdd_logic = board(44,48,3,'+(x-7)+',78,'+(topZ+5)+')',
-            id+'_hdd_chip = black(18,18,6,'+(x-7)+',78,'+(topZ+9)+')'
+            id+'_gpu_card = board(62,280,4,'+x+',-22,'+(topZ+4)+')',
+            id+'_gpu_die = black(31,36,7,'+x+',-18,'+(topZ+9)+')',
+            id+'_gpu_spreader = steel(38,43,5,'+x+',-18,'+(topZ+15)+')',
+            id+'_gpu_power = graphite(48,18,8,'+x+',112,'+(topZ+9)+')',
+            id+'_gpu_edge = pale(54,5,4,'+x+',-158,'+(topZ+6)+')'
           );
-        }else if(col===2){
+          for(let chip=0;chip<8;chip++){
+            const side=chip%2===0?-1:1;
+            const y=-86+Math.floor(chip/2)*45;
+            code.push(
+              id+'_vram_'+chip+' = black(10,18,5,'+(x+side*22)+','+y+','+(topZ+9)+')',
+              id+'_vram_contact_'+chip+' = steel(8,3,2,'+(x+side*22)+','+(y+11)+','+(topZ+10)+')'
+            );
+          }
+          for(let fin=0;fin<7;fin++){
+            code.push(id+'_gpu_fin_'+fin+' = pale(4,164,9,'+(x-25+fin*8)+',-15,'+(topZ+24)+')');
+          }
           code.push(
-            id+'_nvme_module = board(34,150,3,'+x+',-25,'+(topZ+5)+')',
-            id+'_nvme_chip1 = black(22,25,6,'+x+',-55,'+(topZ+10)+')',
-            id+'_nvme_chip2 = black(22,25,6,'+x+',-12,'+(topZ+10)+')',
-            id+'_nvme_chip3 = black(22,25,6,'+x+',31,'+(topZ+10)+')',
-            id+'_nvme_screw = steel(7,7,3,'+x+',48,'+(topZ+10)+')'
+            id+'_gpu_aux_chip = black(14,18,5,'+(x-20)+',104,'+(topZ+9)+')',
+            id+'_gpu_aux_chip2 = black(14,18,5,'+(x+20)+',104,'+(topZ+9)+')'
+          );
+        }else if(bank===3){
+          // HDD storage sled: platters, spindle hubs, actuator arms and logic board.
+          code.push(
+            id+'_hdd_base = dark(62,230,8,'+x+',-12,'+(topZ+4)+')',
+            id+'_hdd_logic = board(54,54,4,'+x+',96,'+(topZ+8)+')',
+            id+'_hdd_controller = black(19,22,6,'+x+',94,'+(topZ+13)+')',
+            id+'_hdd_cache = black(12,14,5,'+(x-19)+',77,'+(topZ+12)+')'
+          );
+          for(let disk=0;disk<2;disk++){
+            const y=-68+disk*76;
+            code.push(
+              id+'_platter_'+disk+' = cyl(25,3,segs=40,axis=z,at=('+x+','+y+','+(topZ+10)+')) | color(0.72,0.76,0.83)',
+              id+'_spindle_'+disk+' = cyl(8,5,segs=24,axis=z,at=('+x+','+y+','+(topZ+14)+')) | color(0.22,0.26,0.34)',
+              id+'_actuator_'+disk+' = steel(4,62,3,'+(x+15)+','+(y-20)+','+(topZ+15)+')',
+              id+'_actuator_tip_'+disk+' = pale(8,8,4,'+(x+15)+','+(y+10)+','+(topZ+17)+')'
+            );
+          }
+          code.push(
+            id+'_hdd_connector = steel(48,10,7,'+x+',-139,'+(topZ+8)+')',
+            id+'_hdd_power = black(20,12,8,'+(x-15)+',-139,'+(topZ+12)+')'
           );
         }else{
+          // Network / I/O sled: NIC controller, optical transceivers and RAID cache.
           code.push(
-            id+'_raid_board = board(60,185,3,'+x+',-18,'+(topZ+5)+')',
-            id+'_raid_heatsink = pale(38,42,12,'+x+',-22,'+(topZ+14)+')',
-            id+'_raid_port1 = steel(18,16,13,'+(x-17)+',-110,'+(topZ+12)+')',
-            id+'_raid_port2 = steel(18,16,13,'+(x+17)+',-110,'+(topZ+12)+')',
-            id+'_raid_cache = black(22,25,6,'+x+',48,'+(topZ+10)+')'
+            id+'_nic_board = board(62,265,4,'+x+',-18,'+(topZ+4)+')',
+            id+'_nic_controller = black(28,30,7,'+x+',-2,'+(topZ+10)+')',
+            id+'_nic_heatsink = pale(34,40,9,'+x+',-2,'+(topZ+18)+')',
+            id+'_raid_controller = black(20,24,6,'+(x-18)+',86,'+(topZ+10)+')',
+            id+'_raid_cache = steel(18,20,5,'+(x+18)+',86,'+(topZ+10)+')',
+            id+'_nic_edge = pale(56,5,4,'+x+',-153,'+(topZ+7)+')'
           );
-        }
-        for(let chip=0;chip<3;chip++){
-          code.push(id+'_reg_'+chip+' = amber(7,9,4,'+(x-23+chip*23)+',112,'+(topZ+5)+')');
+          for(let port=0;port<4;port++){
+            const y=-98+port*42;
+            code.push(
+              id+'_sfp_cage_'+port+' = steel(28,18,15,'+x+','+y+','+(topZ+12)+')',
+              id+'_sfp_dark_'+port+' = black(22,12,10,'+x+','+y+','+(topZ+15)+')',
+              id+'_sfp_led_'+port+' = green(4,4,4,'+(x+20)+','+y+','+(topZ+19)+')'
+            );
+          }
+          for(let fin=0;fin<5;fin++){
+            code.push(id+'_nic_fin_'+fin+' = steel(3,46,9,'+(x-14+fin*7)+',-3,'+(topZ+25)+')');
+          }
+          code.push(
+            id+'_battery = cyl(8,20,segs=20,axis=y,at=('+(x-20)+',130,'+(topZ+10)+')) | color(0.7,0.72,0.76)',
+            id+'_clock_chip = black(13,13,5,'+(x+20)+',130,'+(topZ+10)+')'
+          );
         }
       });
     });
@@ -452,18 +510,7 @@
         'ram_'+(i+1)+'_top = steel(18,26,7,'+(-150+i*60)+','+y+',232)'
       );
     }
-    for(let f=1;f<=2;f++){
-      const x=f===1?-82:82;
-      code.push(
-        'fan'+f+'_ring = cyl(48,10,segs=32,at=('+x+',-105,255)) | color(0.12,0.14,0.19)',
-        'fan'+f+'_hub = cyl(15,12,segs=24,at=('+x+',-105,263)) | color(0.63,0.68,0.76)',
-        'fan'+f+'_blade_a = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,25) | color(0.37,0.42,0.51)',
-        'fan'+f+'_blade_b = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,115) | color(0.37,0.42,0.51)',
-        'fan'+f+'_blade_c = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,205) | color(0.37,0.42,0.51)',
-        'fan'+f+'_blade_d = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,295) | color(0.37,0.42,0.51)'
-      );
-    }
-    code.push(
+        code.push(
       'board_status_led = green(6,4,6,-145,205,140)',
       'board_diag_chip = black(34,34,7,130,-120,140)',
       'board_diag_label = steel(20,20,2,130,-120,145)'
@@ -480,11 +527,14 @@
     if (statusPill) statusPill.dataset.power = on ? "on" : "off";
     if (statusLabel) statusLabel.textContent = on ? "Система активна" : "Питание отключено";
     ledMeshes.forEach(mesh => {
+      const isActivity = mesh.name.toLowerCase().startsWith("led_activity_");
+      const activeColor = isActivity ? 0xffb45f : 0x55df99;
+      const activeGlow = isActivity ? 0xe58a32 : 0x35cc82;
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       materials.forEach(material => {
-        material.color?.set(on ? 0x55df99 : 0x29352f);
-        material.emissive?.set(on ? 0x35cc82 : 0x000000);
-        material.emissiveIntensity = on ? 0.95 : 0;
+        material.color?.set(on ? activeColor : 0x29352f);
+        material.emissive?.set(on ? activeGlow : 0x000000);
+        material.emissiveIntensity = on ? 1.35 : 0;
       });
     });
   }
@@ -537,7 +587,7 @@
     if(loading)loading.hidden=false;
     if(loadError)loadError.hidden=true;
     if(renderStatus)renderStatus.textContent="Генерация геометрии…";
-    groups={};fanGroups=[];ledMeshes=[];
+    groups={};ledMeshes=[];
     try {
       const [THREE, orbitModule, loaderModule, scultaModule] = await Promise.all([
         import("three"),
@@ -632,11 +682,6 @@
       for(let i=1;i<=4;i++)groups["bank"+i]=makeMotionGroup("bank"+i,"bank"+i+"_");
       groups.cover=makeMotionGroup("cover","cover_");
       groups.sidepanel=makeMotionGroup("sidepanel","sidepanel_");
-      fanGroups=[
-        makeMotionGroup("fan1","fan1_blade_",new THREE.Vector3(-0.082,0.255,0.105)),
-        makeMotionGroup("fan2","fan2_blade_",new THREE.Vector3(0.082,0.255,0.105))
-      ].filter(Boolean);
-
       modelRoot.traverse(node=>{
         if(!node.isMesh)return;
         const name=node.name.toLowerCase();
@@ -707,9 +752,6 @@
           group.position.lerp(target,settle);
           if(group.position.distanceToSquared(target)<0.0000001)group.position.copy(target);
         });
-        if(powerOn&&!reducedMotion.matches){
-          fanGroups.forEach((fan,index)=>{fan.rotation.y+=(index===0?1:-1)*delta*13;});
-        }
         controls.update();
         renderer.render(scene,camera);
       };
