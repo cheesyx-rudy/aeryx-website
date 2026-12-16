@@ -526,13 +526,115 @@
       );
     }
     return code.join("\n");
-  }  function setStatus(on) {
+  }  // Procedural server-room ambience. Audio is created only after a user gesture.
+  let audioContext = null;
+  let audioMaster = null;
+  let audioNoiseSource = null;
+  let audioStarted = false;
+
+  function ensureAudio() {
+    if (audioContext) {
+      if (audioContext.state === "suspended") audioContext.resume().catch(()=>{});
+      return;
+    }
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtor) return;
+    try {
+      audioContext = new AudioCtor();
+      audioMaster = audioContext.createGain();
+      audioMaster.gain.value = 0;
+      audioMaster.connect(audioContext.destination);
+
+      const bufferSize = Math.max(1, Math.floor(audioContext.sampleRate * 2));
+      const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+      const data = buffer.getChannelData(0);
+      let brown = 0;
+      for (let i=0;i<bufferSize;i++) {
+        const white = Math.random()*2-1;
+        brown = (brown + 0.018*white) / 1.018;
+        data[i] = brown * 3.5;
+      }
+      const noise = audioContext.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+      const lowPass = audioContext.createBiquadFilter();
+      lowPass.type = "lowpass";
+      lowPass.frequency.value = 210;
+      lowPass.Q.value = 0.55;
+      const highPass = audioContext.createBiquadFilter();
+      highPass.type = "highpass";
+      highPass.frequency.value = 38;
+      const noiseGain = audioContext.createGain();
+      noiseGain.gain.value = 0.22;
+      noise.connect(lowPass);
+      lowPass.connect(highPass);
+      highPass.connect(noiseGain);
+      noiseGain.connect(audioMaster);
+      noise.start();
+      audioNoiseSource = noise;
+
+      const hum = audioContext.createOscillator();
+      hum.type = "sine";
+      hum.frequency.value = 54;
+      const humGain = audioContext.createGain();
+      humGain.gain.value = 0.10;
+      hum.connect(humGain);
+      humGain.connect(audioMaster);
+      hum.start();
+
+      const hum2 = audioContext.createOscillator();
+      hum2.type = "sine";
+      hum2.frequency.value = 91;
+      const hum2Gain = audioContext.createGain();
+      hum2Gain.gain.value = 0.035;
+      hum2.connect(hum2Gain);
+      hum2Gain.connect(audioMaster);
+      hum2.start();
+
+      audioStarted = true;
+      if (powerOn) setPowerAudio(true);
+    } catch (error) {
+      console.warn("Aeryx server audio unavailable:", error);
+      audioContext = null;
+      audioMaster = null;
+    }
+  }
+
+  function setPowerAudio(on) {
+    if (!audioContext || !audioMaster || !audioStarted) return;
+    if (audioContext.state === "suspended") audioContext.resume().catch(()=>{});
+    const now = audioContext.currentTime;
+    const gain = audioMaster.gain;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.setTargetAtTime(on ? 0.24 : 0, now, on ? 1.35 : 0.65);
+    if (!on) {
+      window.setTimeout(() => {
+        if (!powerOn && audioNoiseSource) {
+          try { audioNoiseSource.stop(); } catch {}
+          audioNoiseSource = null;
+          audioStarted = false;
+          if (audioContext) {
+            audioContext.close().catch(()=>{});
+            audioContext = null;
+            audioMaster = null;
+          }
+        }
+      }, 2400);
+    }
+  }
+
+  document.addEventListener("pointerdown", ensureAudio, {once:true,capture:true});
+  document.addEventListener("keydown", ensureAudio, {once:true,capture:true});
+
+  function setStatus(on) {
     powerOn = on;
     powerButton?.setAttribute("aria-pressed", String(on));
     if (powerState) powerState.textContent = on ? "Включено" : "Выключено";
     if (powerAction) powerAction.textContent = on ? "Выключить" : "Включить";
     if (statusPill) statusPill.dataset.power = on ? "on" : "off";
     if (statusLabel) statusLabel.textContent = on ? "Система активна" : "Питание отключено";
+    setPowerAudio(on);
     ledMeshes.forEach(mesh => {
       const isActivity = mesh.userData.ledKind === "activity";
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
@@ -554,12 +656,28 @@
     if (arrow) arrow.textContent = open ? "↙" : "↗";
   }
 
+  function setServerCover(key, open) {
+    if (!modelRoot) return;
+    const prefix = key.toLowerCase() + "_";
+    modelRoot.traverse(node => {
+      if (!node.isMesh) return;
+      const name = node.name.toLowerCase();
+      if (!name.startsWith(prefix)) return;
+      const isCover = name.includes("_top_cover") ||
+        name.includes("_top_vent_") ||
+        name.includes("_raised_cover") ||
+        name.includes("_cover_stay_");
+      if (isCover) node.visible = !open;
+    });
+  }
+
   function toggleServer(key) {
     const group = groups[key];
     if (!group) return;
     const open = !group.userData.open;
     group.userData.open = open;
     group.userData.targetPosition.z = open ? 0.39 : 0;
+    setServerCover(key, open);
     setGroupButton(key, open);
   }
 
@@ -683,6 +801,24 @@
         groups.server4.position.z=0.39;
         groups.server4.userData.targetPosition.z=0.39;
       }
+      for(let i=1;i<=7;i++)setServerCover("server"+i,groups["server"+i]?.userData.open===true);
+
+      // Make the rack side and rear panels translucent so the chassis depth remains visible.
+      modelRoot.traverse(node=>{
+        if(!node.isMesh)return;
+        const name=node.name.toLowerCase();
+        if(name==="cabinet_left"||name==="cabinet_right"||name==="cabinet_back"){
+          const materials=Array.isArray(node.material)?node.material:[node.material];
+          node.material=materials.map(material=>{
+            const glass=material.clone();
+            glass.transparent=true;
+            glass.opacity=0.16;
+            glass.depthWrite=false;
+            glass.side=THREE.DoubleSide;
+            return glass;
+          });
+        }
+      });
 
       modelRoot.traverse(node=>{
         if(!node.isMesh)return;
