@@ -456,7 +456,7 @@
     if (!group) return;
     const open = !group.userData.open;
     group.userData.open = open;
-    group.position.z = open ? 112 : 0;
+    group.position.z = open ? 0.112 : 0;
     setGroupButton(key, open);
   }
 
@@ -465,7 +465,7 @@
     if(!group)return;
     const open=!group.userData.open;
     group.userData.open=open;
-    group.position.y=open?118:0;
+    group.position.y=open?0.118:0;
     const button=document.getElementById("server-cover-toggle");
     button?.setAttribute("aria-pressed",String(open));
     const label=document.getElementById("server-cover-label");
@@ -477,7 +477,7 @@
     if(!group)return;
     const open=!group.userData.open;
     group.userData.open=open;
-    group.position.x=open?142:0;
+    group.position.x=open?0.142:0;
     const button=document.getElementById("server-side-toggle");
     button?.setAttribute("aria-pressed",String(open));
     const label=document.getElementById("server-side-label");
@@ -522,11 +522,11 @@
       if(scene)scene.clear();
       scene=new THREE.Scene();
       scene.background=new THREE.Color(0x0d111a);
-      scene.fog=new THREE.Fog(0x0d111a,1500,3300);
+      scene.fog=new THREE.Fog(0x0d111a,1.5,3.3);
 
-      camera=new THREE.PerspectiveCamera(38,1,1,5000);
-      camera.position.set(890,690,1120);
-      camera.lookAt(0,350,0);
+      camera=new THREE.PerspectiveCamera(38,1,0.001,20);
+      camera.position.set(0.89,0.69,1.12);
+      camera.lookAt(0,0.35,0);
 
       renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
@@ -540,18 +540,18 @@
       const hemi=new THREE.HemisphereLight(0xc9d7ff,0x293044,2.1);
       scene.add(hemi);
       const key=new THREE.DirectionalLight(0xf2f1ff,3.0);
-      key.position.set(650,1050,760);
+      key.position.set(0.65,1.05,0.76);
       key.castShadow=true;
       key.shadow.mapSize.set(1024,1024);
       scene.add(key);
       const fill=new THREE.DirectionalLight(0x8dbfe6,1.5);
-      fill.position.set(-850,480,-420);
+      fill.position.set(-0.85,0.48,-0.42);
       scene.add(fill);
-      const rim=new THREE.PointLight(0x9888ff,95,1600);
-      rim.position.set(-380,520,380);
+      const rim=new THREE.PointLight(0x9888ff,0.95,1.6);
+      rim.position.set(-0.38,0.52,0.38);
       scene.add(rim);
 
-      const grid=new THREE.GridHelper(1400,28,0x3d4760,0x222b3c);
+      const grid=new THREE.GridHelper(1.4,28,0x3d4760,0x222b3c);
       grid.position.y=-2;
       if(Array.isArray(grid.material)){grid.material.forEach(m=>{m.transparent=true;m.opacity=.33;});}
       else{grid.material.transparent=true;grid.material.opacity=.33;}
@@ -602,10 +602,10 @@
       controls.enableDamping=true;
       controls.dampingFactor=.065;
       controls.enablePan=true;
-      controls.minDistance=620;
-      controls.maxDistance=1900;
+      controls.minDistance=0.62;
+      controls.maxDistance=1.9;
       controls.maxPolarAngle=Math.PI*.49;
-      controls.target.set(0,350,0);
+      controls.target.set(0,0.35,0);
       controls.update();
       initialCamera=camera.position.clone();
       initialTarget=controls.target.clone();
