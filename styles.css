@@ -294,3 +294,23 @@ body::after{content:"";position:fixed;z-index:20;inset:0;pointer-events:none;opa
 .server-led-dot{width:7px;height:7px;display:inline-block;flex:0 0 auto;border-radius:50%}
 .server-led-dot.is-power{background:#55df99;box-shadow:0 0 0 3px rgba(85,223,153,.13),0 0 9px rgba(85,223,153,.35)}
 .server-led-dot.is-activity{background:#ffb45f;box-shadow:0 0 0 3px rgba(255,180,95,.13),0 0 9px rgba(255,180,95,.3)}
+
+/* Seven server modules in the rack inspector */
+.server-rack-control{min-height:0}
+.server-rack-control .server-bay-list{display:grid;grid-template-columns:1fr;gap:6px}
+.server-rack-control .server-control-button{min-height:44px;padding:6px 9px;gap:9px}
+.server-rack-control .server-control-number{width:26px;height:26px}
+.server-rack-control .server-control-copy{gap:1px}
+.server-rack-control .server-control-copy strong{font-size:9px}
+.server-rack-control .server-control-copy small{font-size:8px}
+.server-rack-control .server-control-arrow{font-size:13px}
+.server-inspector-note{line-height:1.65}
+@media(max-width:900px){
+  .server-rack-control{grid-column:2}
+  .server-rack-control .server-bay-list{grid-template-columns:1fr}
+  .server-inspector-note{grid-column:1/-1}
+}
+@media(max-width:680px){
+  .server-rack-control{width:100%}
+  .server-rack-control .server-control-button{min-height:46px}
+}
