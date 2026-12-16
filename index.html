@@ -13,14 +13,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=aurora-2026-01">
+  <link rel="stylesheet" href="./styles.css?v=aurora-2026-02">
   <script>
     try {
       const theme = localStorage.getItem("aeryx-theme");
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     } catch {}
   </script>
-  <script src="./app.js?v=aurora-2026-01" defer></script>
+  <script src="./app.js?v=aurora-2026-02" defer></script>
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -135,13 +135,13 @@
             <span class="countdown-live"><i></i> идёт отсчёт</span>
           </div>
           <div class="countdown-grid" id="new-year-countdown" aria-live="off">
-            <div class="countdown-unit"><span class="countdown-value" data-countdown="days">000</span><span class="countdown-label">дней</span></div>
+            <div class="countdown-unit" data-countdown-unit="days"><span class="countdown-value" data-countdown="days">000</span><span class="countdown-label" data-countdown-label="days">дней</span></div>
             <span class="countdown-colon">:</span>
-            <div class="countdown-unit"><span class="countdown-value" data-countdown="hours">00</span><span class="countdown-label">часов</span></div>
+            <div class="countdown-unit" data-countdown-unit="hours"><span class="countdown-value" data-countdown="hours">00</span><span class="countdown-label" data-countdown-label="hours">часов</span></div>
             <span class="countdown-colon">:</span>
-            <div class="countdown-unit"><span class="countdown-value" data-countdown="minutes">00</span><span class="countdown-label">минут</span></div>
+            <div class="countdown-unit" data-countdown-unit="minutes"><span class="countdown-value" data-countdown="minutes">00</span><span class="countdown-label" data-countdown-label="minutes">минут</span></div>
             <span class="countdown-colon">:</span>
-            <div class="countdown-unit"><span class="countdown-value" data-countdown="seconds">00</span><span class="countdown-label">секунд</span></div>
+            <div class="countdown-unit" data-countdown-unit="seconds"><span class="countdown-value" data-countdown="seconds">00</span><span class="countdown-label" data-countdown-label="seconds">секунд</span></div>
           </div>
           <p class="countdown-note" id="countdown-date">До 1 января</p>
         </section>
