@@ -268,258 +268,250 @@
   function modelScript() {
     const code = [
       'units("mm")',
-      'def dark(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.075,0.085,0.115)',
-      'def graphite(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.14,0.16,0.21)',
-      'def steel(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.62,0.66,0.73)',
-      'def black(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.035,0.045,0.065)',
-      'def board(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.09,0.25,0.20)',
-      'def pale(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.78,0.81,0.86)',
-      'def green(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.35,0.88,0.59)',
-      'def amber(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.95,0.67,0.28)',
+      'def dark(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.075,0.085,0.11)',
+      'def metal(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.64,0.68,0.74)',
+      'def white(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.84,0.87,0.91)',
+      'def black(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.025,0.032,0.046)',
+      'def pcb(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.075,0.29,0.19)',
+      'def green(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.20,0.88,0.52)',
       '',
-      '# Outer chassis',
-      'case_floor = dark(408,500,24,0,0,18)',
-      'case_left = dark(18,492,690,-205,0,365)',
-      '# Open right-side service frame: no solid wall behind the removable panel',
-      'case_right_front_post = graphite(18,18,660,205,-235,365)',
-      'case_right_rear_post = graphite(18,18,660,205,235,365)',
-      'case_right_top_rail = graphite(18,480,18,205,0,700)',
-      'case_right_bottom_rail = graphite(18,480,18,205,0,42)',
-      'case_back = graphite(390,18,680,0,241,370)',
-      'case_inner_floor = board(365,440,8,0,8,42)',
-      'case_top_rail_left = steel(22,470,18,-184,5,704)',
-      'case_top_rail_right = steel(22,470,18,184,5,704)',
-      'case_front_left = graphite(22,25,690,-192,-251,365)',
-      'case_front_right = graphite(22,25,690,192,-251,365)',
-      'case_bottom_front = graphite(370,28,30,0,-248,55)',
-      'case_rear_rail = steel(370,12,10,0,231,58)',
-      'foot_1 = black(54,58,20,-158,-184,0)',
-      'foot_2 = black(54,58,20,158,-184,0)',
-      'foot_3 = black(54,58,20,-158,184,0)',
-      'foot_4 = black(54,58,20,158,184,0)',
-      'foot_pad_1 = steel(45,48,8,-158,-184,-13)',
-      'foot_pad_2 = steel(45,48,8,158,-184,-13)',
-      'foot_pad_3 = steel(45,48,8,-158,184,-13)',
-      'foot_pad_4 = steel(45,48,8,158,184,-13)',
+      '# CABINET AND FOUR FLOOR-LEVEL LEGS',
+      'cabinet_floor = dark(790,660,24,0,0,112)',
+      'cabinet_left = dark(26,660,2030,-397,0,1140)',
+      'cabinet_right = dark(26,660,2030,397,0,1140)',
+      'cabinet_back = dark(790,24,2030,0,330,1140)',
+      'cabinet_roof = dark(820,690,62,0,0,2186)',
+      'front_post_left = metal(24,28,1920,-380,-335,1140)',
+      'front_post_right = metal(24,28,1920,380,-335,1140)',
+      'rear_post_left = dark(26,26,1920,-380,315,1140)',
+      'rear_post_right = dark(26,26,1920,380,315,1140)',
+      'foot_fl = cyl(34,100,segs=8,axis=z,at=(-330,-270,50)) | color(0.22,0.24,0.29)',
+      'foot_fr = cyl(34,100,segs=8,axis=z,at=(330,-270,50)) | color(0.22,0.24,0.29)',
+      'foot_rl = cyl(34,100,segs=8,axis=z,at=(-330,270,50)) | color(0.22,0.24,0.29)',
+      'foot_rr = cyl(34,100,segs=8,axis=z,at=(330,270,50)) | color(0.22,0.24,0.29)',
+      'foot_pad_fl = metal(58,58,8,-330,-270,4)',
+      'foot_pad_fr = metal(58,58,8,330,-270,4)',
+      'foot_pad_rl = metal(58,58,8,-330,270,4)',
+      'foot_pad_rr = metal(58,58,8,330,270,4)',
       '',
-      '# Removable upper cover with cooling slots',
-      'cover_shell = graphite(432,526,17,0,0,735)',
-      'cover_front_lip = steel(432,8,7,0,-266,725)',
-      'cover_latch_left = steel(18,26,8,-180,-245,718)',
-      'cover_latch_right = steel(18,26,8,180,-245,718)',
-      'cover_handle = black(92,12,7,0,205,726)',
-      '# Side access panel',
-      'sidepanel_shell = graphite(15,480,660,218,0,365)',
-      'sidepanel_inner_rib = dark(5,435,610,228,0,365)',
-      'sidepanel_handle = steel(7,70,20,230,-150,365)',
+      '# TWO SIDE VENTILATION SECTIONS ON EACH SIDE',
+      'vent_left_upper = black(5,220,250,-411,0,1530)',
+      'vent_left_lower = black(5,220,250,-411,0,690)',
+      'vent_right_upper = black(5,220,250,411,0,1530)',
+      'vent_right_lower = black(5,220,250,411,0,690)',
       '',
-      '# Side ventilation on the removable panel',
+      '# TWO TOP GRILLES',
+      'roof_grille_left = black(238,190,5,-205,24,2219.5)',
+      'roof_grille_right = black(238,190,5,205,24,2219.5)',
+      '',
+      '# WHITE TOP FRONT PANEL AND FOUR DARK WINDOWS',
+      'top_front_panel = white(770,18,112,0,-352,1980)'
     ];
-    for (let i=0;i<18;i++) {
-      const z=170+i*22;
-      code.push('sidepanel_vent_'+(i+1)+' = black(4,5,12,230,110,'+z+')');
+    for(let side of [-1,1]){
+      for(let section=0;section<2;section++){
+        const z=section===0?690:1530;
+        for(let slot=0;slot<15;slot++){
+          const y=-94+slot*13;
+          code.push('side_vent_slit_'+side+'_'+section+'_'+slot+' = metal(4,7,9,'+(side*414)+','+y+','+(z-100+slot*13)+')');
+        }
+      }
     }
-    for (let i=0;i<12;i++) {
-      const x=-150+i*27;
-      code.push('cover_vent_'+(i+1)+' = black(7,62,3,'+x+',160,744)');
-    }
-    code.push(
-      '',
-      '# Four pull-out storage banks, each containing four drive caddies',
-      'bank1_tray = dark(378,410,12,0,-8,158)',
-      'bank2_tray = dark(378,410,12,0,-8,278)',
-      'bank3_tray = dark(378,410,12,0,-8,398)',
-      'bank4_tray = dark(378,410,12,0,-8,518)'
-    );
-
-    const rows=[158,278,398,518];
-    const xs=[-139,-47,47,139];
-    rows.forEach((z,row)=>{
-      const bank=row+1;
+    for(let i=0;i<13;i++){
+      const y=-62+i*14.5;
       code.push(
-        'bank'+bank+'_face = steel(390,17,96,0,-251,'+z+')',
-        'bank'+bank+'_face_shadow = black(376,5,80,0,-262,'+z+')',
-        'bank'+bank+'_rail_left = steel(7,390,10,-186,-13,'+(z-39)+')',
-        'bank'+bank+'_rail_right = steel(7,390,10,186,-13,'+(z-39)+')',
-        'bank'+bank+'_pull = graphite(34,5,9,0,-267,'+(z+34)+')'
+        'roof_grille_left_slit_'+i+' = metal(220,4,5,-205,'+y+',2224.5)',
+        'roof_grille_right_slit_'+i+' = metal(220,4,5,205,'+y+',2224.5)'
       );
-      xs.forEach((x,col)=>{
-        const id='bank'+bank+'_drive'+(col+1);
-        code.push(
-          id+'_body = dark(82,350,68,'+x+',-52,'+z+')',
-          id+'_front = graphite(82,18,72,'+x+',-244,'+z+')',
-          id+'_trim = steel(78,3,5,'+x+',-255,'+(z+26)+')',
-          id+'_handle = pale(26,5,9,'+(x-15)+',-257,'+(z+3)+')',
-          id+'_label = steel(22,3,8,'+(x+13)+',-257,'+(z-21)+')',
-          id+'_vent1 = black(5,3,23,'+(x-27)+',-257,'+(z-2)+')',
-          id+'_vent2 = black(5,3,23,'+(x-19)+',-257,'+(z-2)+')',
-          id+'_vent3 = black(5,3,23,'+(x-11)+',-257,'+(z-2)+')',
-          'led_'+bank+'_'+(col+1)+' = green(6,4,6,'+(x+30)+',-260,'+(z-25)+')'
-        );
+    }
+    for(let row=0;row<5;row++){
+      for(let col=0;col<30;col++){
+        const x=-345+col*15.3;
+        const z=1950+row*13;
+        code.push('top_panel_perforation_'+row+'_'+col+' = black(3,3,3,'+x+',-363,'+z+')');
+      }
+    }
+    for(let i=0;i<4;i++){
+      const x=220+i*66;
+      code.push('top_panel_window_'+i+' = black(48,4,38,'+x+',-364,1980)');
+    }
 
-        // Four banks have four separate hardware roles.
-        const topZ=z+37;
-        code.push(
-          id+'_pcb = board(66,220,4,'+x+',-35,'+topZ+')',
-          'led_power_'+bank+'_'+(col+1)+' = cyl(4.8,4,segs=18,axis=y,at=('+(x+26)+',-264,'+(z-25)+')) | color(0.35,0.88,0.59)',
-          'led_activity_'+bank+'_'+(col+1)+' = cyl(3.2,4,segs=18,axis=y,at=('+(x+12)+',-264,'+(z-25)+')) | color(0.95,0.67,0.28)'
-        );
+    const serverZ=[270,510,750,990,1230,1470,1710];
+    const types=["compute","gpu","storage","network","storage","gpu","compute"];
+    const columns=[-252,-84,84,252];
+    const rowOffsets=[-47,47];
 
-        if(bank===1){
-          // CPU compute sled: processor package, cooler and memory banks.
+    for(let n=1;n<=7;n++){
+      const z=serverZ[n-1];
+      const id="server"+n;
+      const type=types[n-1];
+      const isOpen=n===4;
+      code.push(
+        '',
+        '# '+id,
+        'rack_rail_left_'+n+' = metal(10,560,12,-365,0,'+(z-76)+')',
+        'rack_rail_right_'+n+' = metal(10,560,12,365,0,'+(z-76)+')',
+        id+'_base = dark(710,590,12,0,-2,'+(z-100)+')',
+        id+'_left_wall = dark(14,590,190,-348,-2,'+z+')',
+        id+'_right_wall = dark(14,590,190,348,-2,'+z+')',
+        id+'_rear_wall = dark(690,14,190,0,292,'+z+')',
+        id+'_front_bezel = metal(710,18,206,0,-302,'+z+')',
+        id+'_front_inner = dark(680,5,184,0,-314,'+z+')',
+        id+'_left_ear = metal(42,16,92,-374,-309,'+z+')',
+        id+'_right_ear = metal(42,16,92,374,-309,'+z+')',
+        id+'_left_ear_screw = black(12,4,12,-374,-319,'+z+')',
+        id+'_right_ear_screw = black(12,4,12,374,-319,'+z+')'
+      );
+      if(!isOpen){
+        code.push(id+'_top_cover = dark(690,560,12,0,0,'+(z+98)+')');
+        for(let v=0;v<14;v++){
+          code.push(id+'_top_vent_'+v+' = black(5,55,3,'+(-300+v*45)+',-175,'+(z+105)+')');
+        }
+      }else{
+        code.push(
+          id+'_open_rim_left = metal(10,555,8,-338,0,'+(z+94)+')',
+          id+'_open_rim_right = metal(10,555,8,338,0,'+(z+94)+')',
+          id+'_open_rim_rear = metal(670,10,8,0,284,'+(z+94)+')'
+        );
+      }
+
+      // Identical 2 x 4 face grid, handles, locks and two LEDs in each bay.
+      for(let row=0;row<2;row++){
+        for(let col=0;col<4;col++){
+          const x=columns[col];
+          const bz=z+rowOffsets[row];
+          const bay=id+'_bay_'+row+'_'+col;
           code.push(
-            id+'_cpu_socket = black(42,46,5,'+x+',-24,'+(topZ+5)+')',
-            id+'_cpu_package = steel(30,32,6,'+x+',-24,'+(topZ+10)+')',
-            id+'_cpu_top = pale(26,28,3,'+x+',-24,'+(topZ+14)+')',
-            id+'_cpu_cooler_base = graphite(48,58,8,'+x+',-24,'+(topZ+20)+')',
-            id+'_cpu_cooler_cap = steel(42,51,3,'+x+',-24,'+(topZ+25)+')',
-            id+'_memory_spine = board(60,4,4,'+x+',76,'+(topZ+4)+')'
-          );
-          for(let ram=0;ram<4;ram++){
-            const rx=x-24+ram*16;
-            code.push(
-              id+'_dimm_'+ram+' = board(8,68,3,'+rx+',72,'+(topZ+7)+')',
-              id+'_dimm_chip_'+ram+' = black(6,10,4,'+rx+',53,'+(topZ+11)+')',
-              id+'_dimm_chip_b_'+ram+' = black(6,10,4,'+rx+',88,'+(topZ+11)+')'
-            );
-          }
-          for(let fin=0;fin<7;fin++){
-            code.push(id+'_cpu_fin_'+fin+' = steel(3,49,9,'+(x-18+fin*6)+',-24,'+(topZ+31)+')');
-          }
-        }else if(bank===2){
-          // GPU accelerator sled: full-length cards, GPU dies and VRAM.
-          code.push(
-            id+'_gpu_card = board(62,280,4,'+x+',-22,'+(topZ+4)+')',
-            id+'_gpu_die = black(31,36,7,'+x+',-18,'+(topZ+9)+')',
-            id+'_gpu_spreader = steel(38,43,5,'+x+',-18,'+(topZ+15)+')',
-            id+'_gpu_power = graphite(48,18,8,'+x+',112,'+(topZ+9)+')',
-            id+'_gpu_edge = pale(54,5,4,'+x+',-158,'+(topZ+6)+')'
-          );
-          for(let chip=0;chip<8;chip++){
-            const side=chip%2===0?-1:1;
-            const y=-86+Math.floor(chip/2)*45;
-            code.push(
-              id+'_vram_'+chip+' = black(10,18,5,'+(x+side*22)+','+y+','+(topZ+9)+')',
-              id+'_vram_contact_'+chip+' = steel(8,3,2,'+(x+side*22)+','+(y+11)+','+(topZ+10)+')'
-            );
-          }
-          for(let fin=0;fin<7;fin++){
-            code.push(id+'_gpu_fin_'+fin+' = pale(4,164,9,'+(x-25+fin*8)+',-15,'+(topZ+24)+')');
-          }
-          code.push(
-            id+'_gpu_aux_chip = black(14,18,5,'+(x-20)+',104,'+(topZ+9)+')',
-            id+'_gpu_aux_chip2 = black(14,18,5,'+(x+20)+',104,'+(topZ+9)+')'
-          );
-        }else if(bank===3){
-          // HDD storage sled: platters, spindle hubs, actuator arms and logic board.
-          code.push(
-            id+'_hdd_base = dark(62,230,8,'+x+',-12,'+(topZ+4)+')',
-            id+'_hdd_logic = board(54,54,4,'+x+',96,'+(topZ+8)+')',
-            id+'_hdd_controller = black(19,22,6,'+x+',94,'+(topZ+13)+')',
-            id+'_hdd_cache = black(12,14,5,'+(x-19)+',77,'+(topZ+12)+')'
-          );
-          for(let disk=0;disk<2;disk++){
-            const y=-68+disk*76;
-            code.push(
-              id+'_platter_'+disk+' = cyl(25,3,segs=40,axis=z,at=('+x+','+y+','+(topZ+10)+')) | color(0.72,0.76,0.83)',
-              id+'_spindle_'+disk+' = cyl(8,5,segs=24,axis=z,at=('+x+','+y+','+(topZ+14)+')) | color(0.22,0.26,0.34)',
-              id+'_actuator_'+disk+' = steel(4,62,3,'+(x+15)+','+(y-20)+','+(topZ+15)+')',
-              id+'_actuator_tip_'+disk+' = pale(8,8,4,'+(x+15)+','+(y+10)+','+(topZ+17)+')'
-            );
-          }
-          code.push(
-            id+'_hdd_connector = steel(48,10,7,'+x+',-139,'+(topZ+8)+')',
-            id+'_hdd_power = black(20,12,8,'+(x-15)+',-139,'+(topZ+12)+')'
-          );
-        }else{
-          // Network / I/O sled: NIC controller, optical transceivers and RAID cache.
-          code.push(
-            id+'_nic_board = board(62,265,4,'+x+',-18,'+(topZ+4)+')',
-            id+'_nic_controller = black(28,30,7,'+x+',-2,'+(topZ+10)+')',
-            id+'_nic_heatsink = pale(34,40,9,'+x+',-2,'+(topZ+18)+')',
-            id+'_raid_controller = black(20,24,6,'+(x-18)+',86,'+(topZ+10)+')',
-            id+'_raid_cache = steel(18,20,5,'+(x+18)+',86,'+(topZ+10)+')',
-            id+'_nic_edge = pale(56,5,4,'+x+',-153,'+(topZ+7)+')'
-          );
-          for(let port=0;port<4;port++){
-            const y=-98+port*42;
-            code.push(
-              id+'_sfp_cage_'+port+' = steel(28,18,15,'+x+','+y+','+(topZ+12)+')',
-              id+'_sfp_dark_'+port+' = black(22,12,10,'+x+','+y+','+(topZ+15)+')',
-              id+'_sfp_led_'+port+' = green(4,4,4,'+(x+20)+','+y+','+(topZ+19)+')'
-            );
-          }
-          for(let fin=0;fin<5;fin++){
-            code.push(id+'_nic_fin_'+fin+' = steel(3,46,9,'+(x-14+fin*7)+',-3,'+(topZ+25)+')');
-          }
-          code.push(
-            id+'_battery = cyl(8,20,segs=20,axis=y,at=('+(x-20)+',130,'+(topZ+10)+')) | color(0.7,0.72,0.76)',
-            id+'_clock_chip = black(13,13,5,'+(x+20)+',130,'+(topZ+10)+')'
+            bay+'_frame = metal(150,7,78,'+x+',-318,'+bz+')',
+            bay+'_recess = black(140,4,68,'+x+',-324,'+bz+')',
+            bay+'_caddy = dark(132,5,60,'+x+',-328,'+bz+')',
+            bay+'_handle = white(42,5,8,'+x+',-333,'+(bz+17)+')',
+            bay+'_grip = black(24,2,4,'+x+',-336,'+(bz+17)+')',
+            bay+'_lock = metal(9,4,12,'+(x+55)+',-334,'+(bz-16)+')',
+            id+'_led_power_'+row+'_'+col+' = cyl(5,4,segs=18,axis=y,at=('+(x-59)+',-336,'+(bz-16)+')) | color(0.20,0.88,0.52)',
+            id+'_led_activity_'+row+'_'+col+' = cyl(3.5,4,segs=18,axis=y,at=('+(x-45)+',-336,'+(bz-16)+')) | color(1.0,0.58,0.20)'
           );
         }
-      });
-    });
+      }
 
-    code.push(
-      '',
-      '# Front control strip and I/O connectors',
-      'io_strip = steel(385,14,49,0,-255,640)',
-      'io_screen = black(60,4,18,-120,-265,641)',
-      'io_power_key = graphite(18,5,18,-165,-265,641)',
-      'io_usb_1 = black(20,5,11,-52,-265,641)',
-      'io_usb_2 = black(20,5,11,-22,-265,641)',
-      'io_usb_3 = black(20,5,11,8,-265,641)',
-      'io_usb_4 = black(20,5,11,38,-265,641)',
-      'led_power = green(7,4,7,166,-264,642)',
-      'io_label = pale(52,3,5,115,-264,626)',
-      '',
-      '# Lower intake grille',
-      'intake_frame = black(366,8,62,0,-255,91)'
-    );
-    for(let i=0;i<20;i++){
-      const x=-164+i*17.25;
-      code.push('intake_slot_'+(i+1)+' = steel(6,3,43,'+x+',-261,91)');
-    }
-
-    code.push(
-      '',
-      '# Internal motherboard and components, exposed when the top panel is lifted',
-      'mainboard = board(334,420,9,0,32,120)',
-      'mainboard_edge = steel(340,7,5,0,32,128)',
-      'controller_chip = black(50,50,12,0,20,135)',
-      'controller_label = steel(30,18,2,0,20,142)',
-      'cpu1_socket = black(94,94,8,-78,105,143)',
-      'cpu2_socket = black(94,94,8,78,105,143)',
-      'cpu1 = steel(68,68,12,-78,105,153)',
-      'cpu2 = steel(68,68,12,78,105,153)',
-      'cpu1_heatsink = pale(94,92,35,-78,105,178)',
-      'cpu2_heatsink = pale(94,92,35,78,105,178)',
-      'cpu1_heatsink_top = steel(90,88,4,-78,105,198)',
-      'cpu2_heatsink_top = steel(90,88,4,78,105,198)',
-      'psu_body = dark(92,152,90,142,144,195)',
-      'psu_face = steel(94,10,84,142,65,195)',
-      'psu_grille = black(58,3,48,142,58,195)',
-      'riser_card = board(10,250,104,-155,70,188)',
-      'network_card = steel(12,190,45,158,20,160)',
-      'network_port = black(8,24,24,167,-62,165)'
-    );
-    for(let i=0;i<6;i++){
-      const y=-65+i*42;
+      // Reference interior: PCB, twin rear power blocks, heatsinks,
+      // four vertical modules, controller chip and rear white I/O plate.
       code.push(
-        'ram_'+(i+1)+'_board = board(17,30,90,'+(-150+i*60)+','+y+',185)',
-        'ram_'+(i+1)+'_top = steel(18,26,7,'+(-150+i*60)+','+y+',232)'
+        id+'_pcb = pcb(650,500,6,0,0,'+(z-88)+')',
+        id+'_pcb_standoff_fl = metal(10,10,8,-285,-210,'+(z-91)+')',
+        id+'_pcb_standoff_fr = metal(10,10,8,285,-210,'+(z-91)+')',
+        id+'_pcb_standoff_rl = metal(10,10,8,-285,210,'+(z-91)+')',
+        id+'_pcb_standoff_rr = metal(10,10,8,285,210,'+(z-91)+')',
+        id+'_rear_white_plate = white(550,14,132,0,270,'+(z-18)+')',
+        id+'_rear_plate_dark_io = black(500,3,70,0,261,'+(z-12)+')',
+        id+'_psu_left = white(126,142,82,-232,153,'+(z-45)+')',
+        id+'_psu_right = white(126,142,82,232,153,'+(z-45)+')',
+        id+'_psu_grille_left = graphite(90,5,52,-232,78,'+(z-45)+')',
+        id+'_psu_grille_right = graphite(90,5,52,232,78,'+(z-45)+')',
+        id+'_controller_chip = black(58,58,12,145,-45,'+(z-77)+')',
+        id+'_controller_cap = metal(42,42,3,145,-45,'+(z-69)+')'
+      );
+      for(let m=0;m<4;m++){
+        const x=-220+m*58;
+        code.push(
+          id+'_vertical_module_'+m+' = pcb(20,72,78,'+x+',42,'+(z-46)+')',
+          id+'_vertical_module_edge_'+m+' = metal(22,5,72,'+x+',5,'+(z-45)+')',
+          id+'_vertical_module_chip_a_'+m+' = black(12,12,8,'+x+',25,'+(z-45)+')',
+          id+'_vertical_module_chip_b_'+m+' = black(12,12,8,'+x+',56,'+(z-45)+')'
+        );
+      }
+      for(let h=0;h<2;h++){
+        const x=h===0?-72:72;
+        code.push(
+          id+'_cpu_package_'+h+' = black(56,56,12,'+x+',-68,'+(z-77)+')',
+          id+'_cpu_cap_'+h+' = metal(48,48,5,'+x+',-68,'+(z-68.5)+')',
+          id+'_heatsink_base_'+h+' = white(92,92,8,'+x+',-68,'+(z-61)+')'
+        );
+        for(let fin=0;fin<9;fin++){
+          const y=-108+fin*10;
+          code.push(id+'_heatsink_fin_'+h+'_'+fin+' = metal(78,3,30,'+x+','+y+','+(z-42)+')');
+        }
+      }
+
+      // Different payloads make compute, GPU, HDD and network servers visibly distinct.
+      if(type==="compute"){
+        code.push(
+          id+'_extra_cpu_socket = black(78,78,8,210,15,'+(z-80)+')',
+          id+'_extra_cpu = metal(60,60,10,210,15,'+(z-71)+')',
+          id+'_extra_cpu_lid = white(54,54,3,210,15,'+(z-64.5)+')'
+        );
+        for(let ram=0;ram<4;ram++){
+          const x=155+ram*28;
+          code.push(
+            id+'_compute_ram_'+ram+' = pcb(18,92,58,'+x+',120,'+(z-48)+')',
+            id+'_compute_ram_cap_'+ram+' = metal(18,80,4,'+x+',120,'+(z-18)+')'
+          );
+        }
+      }else if(type==="gpu"){
+        for(let card=0;card<2;card++){
+          const x=card===0?-220:220;
+          code.push(
+            id+'_gpu_card_'+card+' = pcb(6,260,130,'+x+',-20,'+(z-20)+')',
+            id+'_gpu_die_'+card+' = black(5,58,62,'+(x+5)+',-12,'+(z-12)+')',
+            id+'_gpu_spreader_'+card+' = metal(8,72,72,'+(x+8)+',-12,'+(z-4)+')',
+            id+'_gpu_edge_'+card+' = white(12,105,8,'+x+',-155,'+(z-82)+')'
+          );
+          for(let v=0;v<6;v++){
+            code.push(id+'_gpu_vram_'+card+'_'+v+' = black(5,18,22,'+(x+7)+','+(-68+Math.floor(v/3)*40)+','+(z-12+(v%3)*26)+')');
+          }
+        }
+      }else if(type==="storage"){
+        for(let d=0;d<3;d++){
+          const x=-210+d*210;
+          code.push(
+            id+'_storage_base_'+d+' = dark(170,150,8,'+x+',-150,'+(z-78)+')',
+            id+'_storage_platter_'+d+' = cyl(46,4,segs=40,axis=z,at=('+x+',-150,'+(z-69)+')) | color(0.72,0.76,0.83)',
+            id+'_storage_spindle_'+d+' = cyl(12,7,segs=24,axis=z,at=('+x+',-150,'+(z-63)+')) | color(0.23,0.27,0.34)',
+            id+'_storage_arm_'+d+' = metal(5,75,4,'+(x+18)+',-184,'+(z-60)+')'
+          );
+        }
+      }else{
+        code.push(
+          id+'_nic_board = pcb(6,245,130,220,-45,'+(z-20)+')',
+          id+'_nic_controller = black(5,52,52,226,-25,'+(z-16)+')',
+          id+'_nic_heatsink = white(8,66,66,230,-25,'+(z-6)+')',
+          id+'_raid_cache = black(44,34,8,110,115,'+(z-20)+')'
+        );
+        for(let port=0;port<4;port++){
+          const x=160+port*38;
+          code.push(
+            id+'_sfp_port_'+port+' = metal(28,22,28,'+x+',255,'+(z-36)+')',
+            id+'_sfp_inner_'+port+' = black(20,4,16,'+x+',243,'+(z-36)+')'
+          );
+        }
+      }
+      code.push(
+        id+'_rear_cable_guide = graphite(620,16,16,0,252,'+(z+76)+')',
+        id+'_side_guide_left = metal(10,520,10,-335,0,'+(z-86)+')',
+        id+'_side_guide_right = metal(10,520,10,335,0,'+(z-86)+')',
+        id+'_front_status_bar = black(180,4,12,0,-337,'+(z+91)+')',
+        id+'_front_status_green = green(10,4,8,0,-340,'+(z+91)+')'
       );
     }
-        code.push(
-      'board_status_led = green(6,4,6,-145,205,140)',
-      'board_diag_chip = black(34,34,7,130,-120,140)',
-      'board_diag_label = steel(20,20,2,130,-120,145)'
+
+    code.push(
+      '',
+      '# Bottom row of vertical silver utility modules and dark cooling ribs',
+      'bottom_module_back = dark(740,130,12,0,-230,150)',
+      'bottom_dark_rib_1 = black(740,8,18,0,-306,88)',
+      'bottom_dark_rib_2 = black(740,8,18,0,-306,62)',
+      'bottom_dark_rib_3 = black(740,8,18,0,-306,36)'
     );
-
+    for(let i=0;i<8;i++){
+      const x=-315+i*90;
+      code.push(
+        'bottom_silver_module_'+i+' = metal(66,90,132,'+x+',-270,174)',
+        'bottom_module_face_'+i+' = graphite(56,5,112,'+x+',-319,174)',
+        'bottom_module_top_'+i+' = white(44,5,8,'+x+',-322,222)',
+        'bottom_module_led_'+i+' = green(6,4,6,'+(x+19)+',-324,140)'
+      );
+    }
     return code.join("\n");
-  }
-
-  function setStatus(on) {
+  }  function setStatus(on) {
     powerOn = on;
     powerButton?.setAttribute("aria-pressed", String(on));
     if (powerState) powerState.textContent = on ? "Включено" : "Выключено";
