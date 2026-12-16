@@ -13,7 +13,8 @@ const engine = await loadSculta();
 const session = engine.createSession();
 try {
   const observation = session.eval(pipe, { strict: true });
-  console.log("[model-check] Eval observation:", JSON.stringify(observation));
+  const partCount = Object.keys(observation?.parts ?? {}).length;
+  console.log("[model-check] Strict eval OK:", observation?.ok, "| parts:", partCount, "| time:", observation?.elapsed_ms, "ms");
   const glb = session.exportSceneBytes();
   const byteLength = glb?.byteLength ?? glb?.length ?? 0;
   console.log("[model-check] GLB bytes:", byteLength);
