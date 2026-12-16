@@ -3,10 +3,16 @@
 
   const root = document.documentElement;
   const themeButton = document.querySelector(".theme-toggle");
+  const themeColor = document.querySelector('meta[name="theme-color"]');
   const menuButton = document.querySelector(".menu-toggle");
   const mobileMenu = document.querySelector("#mobile-menu");
   const toast = document.querySelector("#toast");
   let toastTimer = 0;
+
+  const themeColors = {
+    dark: "#111318",
+    light: "#f7f7ff",
+  };
 
   function showToast(message) {
     if (!toast) return;
@@ -16,18 +22,28 @@
     toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 2600);
   }
 
-  function applyTheme(theme) {
-    const next = theme === "dark" ? "dark" : "light";
+  function applyTheme(theme, persist = true) {
+    const next = theme === "light" ? "light" : "dark";
     root.dataset.theme = next;
-    if (themeButton) themeButton.setAttribute("aria-pressed", String(next === "dark"));
-    try { localStorage.setItem("aeryx-theme", next); } catch {}
+    root.style.colorScheme = next;
+    if (themeColor) themeColor.setAttribute("content", themeColors[next]);
+    if (themeButton) {
+      const isDark = next === "dark";
+      themeButton.setAttribute("aria-pressed", String(isDark));
+      themeButton.setAttribute("aria-label", isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему");
+      themeButton.setAttribute("title", isDark ? "Светлая тема" : "Тёмная тема");
+    }
+    if (persist) {
+      try { localStorage.setItem("aeryx-theme", next); } catch {}
+    }
   }
+
+  applyTheme(root.dataset.theme === "light" ? "light" : "dark", false);
 
   if (themeButton) {
     themeButton.addEventListener("click", () => {
       applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
     });
-    themeButton.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
   }
 
   function closeMenu() {
@@ -63,6 +79,7 @@
     const field = document.createElement("textarea");
     field.value = value;
     field.setAttribute("readonly", "");
+    field.setAttribute("aria-hidden", "true");
     field.style.position = "fixed";
     field.style.opacity = "0";
     field.style.pointerEvents = "none";
@@ -73,16 +90,19 @@
     if (!copied) throw new Error("Copy command was rejected");
   }
 
+  const checkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.3 4.3L19 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {
       const value = button.getAttribute("data-copy");
-      if (!value) return;
+      if (!value || button.disabled) return;
       const original = button.innerHTML;
       button.disabled = true;
+
       try {
         await copyText(value);
         button.classList.add("copied");
-        button.textContent = "✓  Ссылка скопирована";
+        button.innerHTML = checkIcon + " Ссылка скопирована";
         showToast("Ссылка скопирована в буфер обмена");
         window.setTimeout(() => {
           button.innerHTML = original;
@@ -96,19 +116,52 @@
     });
   });
 
+  // Keep the desktop app bar and mobile Material navigation in sync.
+  const navigationLinks = [...document.querySelectorAll("[data-nav]")];
+  function setActiveSection(sectionId) {
+    navigationLinks.forEach((link) => {
+      const active = link.dataset.nav === sectionId;
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  const navigationSections = ["subscriptions", "notice", "community"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  if ("IntersectionObserver" in window && navigationSections.length) {
+    const navigationObserver = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveSection(visible.target.id);
+    }, {
+      root: null,
+      rootMargin: "-24% 0px -58% 0px",
+      threshold: [0, .1, .25, .5],
+    });
+    navigationSections.forEach((section) => navigationObserver.observe(section));
+  }
+
+  navigationLinks.forEach((link) => {
+    link.addEventListener("click", () => setActiveSection(link.dataset.nav));
+  });
+
   const year = document.querySelector("#current-year");
   if (year) year.textContent = String(new Date().getFullYear());
 
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     root.classList.add("js-motion");
-    const observer = new IntersectionObserver((entries) => {
+    const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
+          revealObserver.unobserve(entry.target);
         }
       });
     }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
-    document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+    document.querySelectorAll(".reveal").forEach((element) => revealObserver.observe(element));
   }
 })();
