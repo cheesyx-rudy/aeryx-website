@@ -8,6 +8,9 @@
   const mobileMenu = document.querySelector("#mobile-menu");
   const toast = document.querySelector("#toast");
   let toastTimer = 0;
+  let themeTransitionTimer = 0;
+  let menuAnimationTimer = 0;
+  let menuAnimationHandler = null;
 
   const themeColors = {
     dark: "#111318",
@@ -24,6 +27,13 @@
 
   function applyTheme(theme, persist = true) {
     const next = theme === "light" ? "light" : "dark";
+    if (persist && root.dataset.theme !== next) {
+      root.classList.add("theme-transitioning");
+      window.clearTimeout(themeTransitionTimer);
+      themeTransitionTimer = window.setTimeout(() => {
+        root.classList.remove("theme-transitioning");
+      }, 420);
+    }
     root.dataset.theme = next;
     root.style.colorScheme = next;
     if (themeColor) themeColor.setAttribute("content", themeColors[next]);
@@ -46,25 +56,55 @@
     });
   }
 
+  function cancelMenuClose() {
+    window.clearTimeout(menuAnimationTimer);
+    if (menuAnimationHandler) {
+      mobileMenu.removeEventListener("animationend", menuAnimationHandler);
+      menuAnimationHandler = null;
+    }
+    mobileMenu.classList.remove("is-closing");
+  }
+
   function closeMenu() {
     if (!menuButton || !mobileMenu) return;
     menuButton.setAttribute("aria-expanded", "false");
     menuButton.setAttribute("aria-label", "Открыть меню");
-    mobileMenu.hidden = true;
+    if (mobileMenu.hidden) return;
+
+    cancelMenuClose();
+    mobileMenu.classList.add("is-closing");
+
+    const finishClose = () => {
+      window.clearTimeout(menuAnimationTimer);
+      mobileMenu.removeEventListener("animationend", finishClose);
+      menuAnimationHandler = null;
+      mobileMenu.classList.remove("is-closing");
+      mobileMenu.hidden = true;
+    };
+    menuAnimationHandler = finishClose;
+    mobileMenu.addEventListener("animationend", finishClose);
+    menuAnimationTimer = window.setTimeout(finishClose, 460);
+  }
+
+  function openMenu() {
+    if (!menuButton || !mobileMenu) return;
+    cancelMenuClose();
+    mobileMenu.hidden = false;
+    menuButton.setAttribute("aria-expanded", "true");
+    menuButton.setAttribute("aria-label", "Закрыть меню");
   }
 
   if (menuButton && mobileMenu) {
     menuButton.addEventListener("click", () => {
       const open = menuButton.getAttribute("aria-expanded") !== "true";
-      menuButton.setAttribute("aria-expanded", String(open));
-      menuButton.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
-      mobileMenu.hidden = !open;
+      if (open) openMenu();
+      else closeMenu();
     });
     mobileMenu.addEventListener("click", (event) => {
       if (event.target.closest("a")) closeMenu();
     });
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 680) closeMenu();
+      if (window.innerWidth > 760) closeMenu();
     }, { passive: true });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeMenu();
