@@ -12,8 +12,8 @@
 
 ## Публикация
 
-Сайт не требует сборки и внешних JavaScript-библиотек. GitHub Actions публикует содержимое корня репозитория в GitHub Pages при каждом push в \`main\`.
+Сайт не требует сборки и внешних JavaScript-библиотек. GitHub Actions публикует содержимое корня репозитория в GitHub Pages при каждом push в `main`.
 
-В репозитории открой **Settings → Pages** и выбери **GitHub Actions** в разделе **Build and deployment → Source**. После этого workflow \`.github/workflows/deploy.yml\` будет публиковать сайт.
+В репозитории открой **Settings → Pages** и выбери **GitHub Actions** в разделе **Build and deployment → Source**. После этого workflow `.github/workflows/deploy.yml` будет публиковать сайт.
 
 Адрес сайта: https://cheesyx-rudy.github.io/aeryx-website/
