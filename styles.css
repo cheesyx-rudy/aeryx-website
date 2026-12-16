@@ -527,3 +527,242 @@ svg { display: block; width: 20px; height: 20px; flex: 0 0 auto; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js-motion .reveal { opacity: 1; transform: none; }
 }
+
+/* exteraGram-inspired Material 3 component details:
+   56x32 navigation indicator, spring-like state transitions,
+   a morphing 52x32 switch and a 56dp floating action button. */
+:root {
+  --motion-expressive: cubic-bezier(.18, .89, .32, 1.28);
+  --md-nav-indicator: color-mix(in srgb, var(--md-secondary) 12.5%, var(--md-surface-container));
+  --md-ripple: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+}
+
+/* Material 3 switch: 52x32 track with a state-aware morphing thumb. */
+.m3-theme-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 60px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.m3-switch-track {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--md-outline);
+  border-radius: var(--radius-full);
+  background: var(--md-surface-container-highest);
+  transition: background .24s var(--motion-standard), border-color .24s var(--motion-standard);
+}
+.m3-switch-thumb {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 8px;
+  color: var(--md-on-secondary-container);
+  background: var(--md-outline);
+  transform: translateY(-50%);
+  transition:
+    left .34s var(--motion-expressive),
+    width .25s var(--motion-expressive),
+    height .25s var(--motion-expressive),
+    border-radius .25s var(--motion-expressive),
+    color .2s var(--motion-standard),
+    background .2s var(--motion-standard);
+}
+.m3-switch-thumb svg {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  opacity: 0;
+  transform: scale(.55) rotate(-35deg);
+  transition: opacity .16s var(--motion-standard), transform .28s var(--motion-expressive);
+}
+:root[data-theme="dark"] .m3-switch-track {
+  border-color: var(--md-primary);
+  background: var(--md-primary);
+}
+:root[data-theme="dark"] .m3-switch-thumb {
+  left: 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  color: var(--md-on-primary);
+  background: var(--md-on-primary);
+}
+:root[data-theme="dark"] .m3-switch-thumb .theme-moon {
+  opacity: 1;
+  transform: scale(.84) rotate(0);
+  color: var(--md-primary);
+}
+:root[data-theme="light"] .m3-switch-thumb .theme-sun {
+  opacity: 1;
+  transform: scale(.84) rotate(0);
+  color: var(--md-on-secondary-container);
+}
+.m3-theme-switch:active .m3-switch-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+}
+.m3-theme-switch:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--md-primary) 72%, transparent);
+  outline-offset: 2px;
+}
+
+/* Navigation indicator matches exteraGram's Material 3 geometry. */
+.bottom-nav {
+  min-height: 64px;
+}
+.bottom-nav a {
+  gap: 2px;
+  font-size: 11px;
+  letter-spacing: .02em;
+}
+.nav-indicator {
+  width: 56px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  transition:
+    background .24s var(--motion-standard),
+    color .2s var(--motion-standard),
+    transform .34s var(--motion-expressive),
+    width .34s var(--motion-expressive);
+}
+.bottom-nav a.is-active .nav-indicator {
+  background: var(--md-nav-indicator);
+  color: var(--md-on-secondary-container);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-outline-variant) 12%, transparent);
+}
+.bottom-nav a:active .nav-indicator {
+  transform: scale(.92);
+}
+.bottom-nav a.is-active .nav-label {
+  color: var(--md-on-surface);
+  font-weight: 700;
+}
+
+/* Expressive 56dp FAB: a real primary action, not a decorative badge. */
+.primary-fab {
+  position: fixed;
+  z-index: 45;
+  right: max(24px, calc((100vw - var(--page-width)) / 2));
+  bottom: 24px;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--md-on-primary-container);
+  background: var(--md-primary-container);
+  box-shadow: 0 3px 6px rgba(0,0,0,.24), 0 1px 3px rgba(0,0,0,.18);
+  cursor: pointer;
+  transition:
+    transform .3s var(--motion-expressive),
+    border-radius .3s var(--motion-expressive),
+    background .2s var(--motion-standard),
+    box-shadow .2s var(--motion-standard);
+}
+.primary-fab svg {
+  width: 24px;
+  height: 24px;
+}
+.primary-fab span {
+  position: absolute;
+  right: 68px;
+  top: 50%;
+  padding: 8px 12px;
+  border: 1px solid var(--md-outline-variant);
+  border-radius: 10px;
+  color: var(--md-on-surface);
+  background: var(--md-surface-container-high);
+  box-shadow: var(--elevation-1);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 650;
+  opacity: 0;
+  transform: translate(5px, -50%);
+  pointer-events: none;
+  transition: opacity .18s var(--motion-standard), transform .24s var(--motion-expressive);
+}
+.primary-fab:hover {
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--md-primary-container) 88%, white);
+  box-shadow: 0 6px 12px rgba(0,0,0,.24), 0 2px 4px rgba(0,0,0,.16);
+  transform: translateY(-2px);
+}
+.primary-fab:hover span,
+.primary-fab:focus-visible span {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+.primary-fab:active {
+  transform: scale(.92);
+  border-radius: 22px;
+}
+.primary-fab.copied {
+  background: var(--md-success-container);
+  color: var(--md-on-success-container);
+}
+
+/* Material state layers and touch feedback. */
+.button, .community-link, .open-link, .subscription-card, .step-card {
+  -webkit-tap-highlight-color: transparent;
+}
+.button-filled:active {
+  box-shadow: none;
+}
+.copy-button:disabled {
+  cursor: wait;
+  opacity: .84;
+}
+.subscription-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--md-on-surface);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s var(--motion-standard);
+}
+.subscription-card:hover::after { opacity: .025; }
+.subscription-card:active::after { opacity: .07; }
+.step-card:active { transform: scale(.99); }
+.community-link:active { transform: scale(.99); }
+@media (max-width: 680px) {
+  .primary-fab {
+    right: 18px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .primary-fab span { display: none; }
+  .bottom-nav {
+    height: calc(64px + env(safe-area-inset-bottom));
+    min-height: 0;
+    padding: 4px 12px env(safe-area-inset-bottom);
+  }
+  .bottom-nav a { gap: 1px; }
+  .nav-indicator { width: 56px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m3-switch-thumb, .m3-switch-track, .nav-indicator, .primary-fab,
+  .primary-fab span, .subscription-card::after {
+    transition-duration: .01ms !important;
+  }
+}
