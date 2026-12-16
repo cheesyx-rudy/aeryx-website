@@ -246,7 +246,7 @@ body::after{content:"";position:fixed;z-index:20;inset:0;pointer-events:none;opa
 .server-loader{width:28px;height:28px;border:2px solid rgba(199,190,255,.18);border-top-color:#bcaeff;border-radius:50%;animation:server-spin .8s linear infinite}
 @keyframes server-spin{to{transform:rotate(360deg)}}
 .server-viewer-footer{min-height:32px;display:flex;align-items:center;flex-wrap:wrap;gap:9px 17px;padding:11px 3px 0;color:var(--muted);font-size:9px}
-.server-reset-view{margin-left:auto;padding:5px 8px;border:0;border-radius:8px;color:var(--lilac);background:transparent;font:700 9px inherit;cursor:pointer}
+.server-reset-view{margin-left:auto;padding:5px 8px;border:0;border-radius:8px;color:var(--lilac);background:transparent;font:inherit;font-size:9px;font-weight:700;cursor:pointer}
 .server-reset-view:hover{background:var(--surface-soft)}
 .server-inspector{min-width:0;padding:21px 17px 17px;display:flex;flex-direction:column;gap:17px}
 .server-inspector-heading,.server-control-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
