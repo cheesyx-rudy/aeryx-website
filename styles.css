@@ -236,7 +236,7 @@ svg { display:block; width:20px; height:20px; flex:0 0 auto; }
 .primary-fab:hover { background:var(--primary); color:var(--on-primary); }
 .primary-fab svg { width:20px; height:20px; }
 .primary-fab.copied { background:var(--md-sys-color-success-container); color:var(--md-sys-color-on-success-container); }
-.bottom-nav { display:none; } .mobile-menu { display:none; }
+.bottom-nav { display:none; } .mobile-menu { display:none; } .menu-toggle { display:none; }
 
 /* Responsive */
 @media (max-width:1040px) {
