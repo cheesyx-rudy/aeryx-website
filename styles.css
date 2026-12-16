@@ -317,3 +317,248 @@ svg { display:block; width:20px; height:20px; flex:0 0 auto; }
 :root.js-motion .reveal { opacity:0; transform:translateY(6px); transition:opacity .28s ease,transform .28s ease; }
 :root.js-motion .reveal.is-visible { opacity:1; transform:none; }
 @media (prefers-reduced-motion:reduce) { :root.js-motion .reveal { opacity:1; transform:none; } }
+
+
+/* --------------------------------------------------------------------------
+   MATERIAL 3 MOTION TOKENS
+   The component system remains M3. These tokens only add interaction motion.
+   -------------------------------------------------------------------------- */
+:root {
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --md-sys-motion-easing-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-accelerate: cubic-bezier(0.3, 0, 1, 1);
+
+  --md-sys-motion-duration-short: 200ms;
+  --md-sys-motion-duration-medium: 400ms;
+  --md-sys-motion-duration-long: 600ms;
+  --md-sys-motion-duration-extra-long: 1000ms;
+
+  /* Glass tint is derived from the active M3 surface role. */
+  --md-sys-glass-background: rgba(28, 27, 31, 0.55);
+  --md-sys-glass-border: rgba(255, 255, 255, 0.25);
+  --md-sys-glass-blur: blur(20px) saturate(180%);
+
+  --md-sys-state-hover: 0.08;
+  --md-sys-state-focus: 0.12;
+  --md-sys-state-pressed: 0.16;
+}
+:root[data-theme="light"] {
+  --md-sys-glass-background: rgba(255, 255, 255, 0.55);
+  --md-sys-glass-border: color-mix(in srgb, var(--md-sys-color-outline-variant) 58%, transparent);
+}
+
+/* Theme changes are the only color transitions intentionally lengthened. */
+.theme-transitioning,
+.theme-transitioning * {
+  transition-duration: var(--md-sys-motion-duration-medium) !important;
+}
+
+/* --------------------------------------------------------------------------
+   GLASS LAYER
+   Glass is restricted to floating controls and transient overlays.
+   Main sections, the top app bar, source cards, steps and community surfaces
+   keep their opaque M3 Surface / Surface Container colors.
+   -------------------------------------------------------------------------- */
+
+/* Mobile Navigation Bar: floating glass dock, not a blurred page background. */
+@media (max-width: 680px) {
+  .bottom-nav {
+    right: 12px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: 12px;
+    min-height: 72px;
+    padding: 6px 12px;
+    border: 1px solid var(--md-sys-glass-border);
+    border-radius: 24px;
+    background: var(--md-sys-glass-background);
+    -webkit-backdrop-filter: var(--md-sys-glass-blur);
+    backdrop-filter: var(--md-sys-glass-blur);
+    animation: md3-float-enter var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized) both;
+  }
+  .bottom-nav a { min-height: 56px; }
+}
+
+/* Extended FAB is elevated above content and receives the same glass treatment. */
+.primary-fab {
+  border: 1px solid var(--md-sys-glass-border);
+  background: var(--md-sys-glass-background);
+  color: var(--primary);
+  -webkit-backdrop-filter: var(--md-sys-glass-blur);
+  backdrop-filter: var(--md-sys-glass-blur);
+  animation: md3-float-enter var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized) both;
+}
+.primary-fab:hover {
+  background: color-mix(in srgb, var(--md-sys-glass-background) 86%, var(--primary) 14%);
+  color: var(--primary);
+}
+.primary-fab.copied {
+  background: color-mix(in srgb, var(--md-sys-glass-background) 72%, var(--md-sys-color-success-container));
+  color: var(--md-sys-color-on-success-container);
+}
+
+/* Dropdown menu: only the revealed floating panel is translucent. */
+@media (max-width: 760px) {
+  .mobile-menu:not([hidden]) {
+    display: grid;
+    border: 1px solid var(--md-sys-glass-border);
+    background: var(--md-sys-glass-background);
+    -webkit-backdrop-filter: var(--md-sys-glass-blur);
+    backdrop-filter: var(--md-sys-glass-blur);
+    animation: md3-menu-enter var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized) both;
+  }
+  .mobile-menu.is-closing {
+    animation: md3-menu-exit var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized) both;
+    pointer-events: none;
+  }
+}
+.mobile-menu a { transition: background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard); }
+
+/* Copy confirmation is a transient floating status surface. */
+.toast.visible {
+  border: 1px solid var(--md-sys-glass-border);
+  background: var(--md-sys-glass-background);
+  color: var(--on-surface);
+  -webkit-backdrop-filter: var(--md-sys-glass-blur);
+  backdrop-filter: var(--md-sys-glass-blur);
+}
+
+/* --------------------------------------------------------------------------
+   MATERIAL 3 STATE LAYERS + RIPPLE
+   Hover 8%, focus 12%, pressed 16%. Ripple is clipped to the control shape.
+   -------------------------------------------------------------------------- */
+.button,
+.icon-button,
+.primary-fab,
+.bottom-nav a,
+.mobile-menu a {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    transform var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+}
+.button::before,
+.icon-button::before,
+.primary-fab::before,
+.bottom-nav a::before,
+.mobile-menu a::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+}
+.button:hover::before,
+.icon-button:hover::before,
+.primary-fab:hover::before,
+.bottom-nav a:hover::before,
+.mobile-menu a:hover::before { opacity: var(--md-sys-state-hover); }
+
+.button:focus-visible::before,
+.icon-button:focus-visible::before,
+.primary-fab:focus-visible::before,
+.bottom-nav a:focus-visible::before,
+.mobile-menu a:focus-visible::before { opacity: var(--md-sys-state-focus); }
+
+.button:active::before,
+.icon-button:active::before,
+.primary-fab:active::before,
+.bottom-nav a:active::before,
+.mobile-menu a:active::before { opacity: var(--md-sys-state-pressed); }
+
+.button::after,
+.icon-button::after,
+.primary-fab::after,
+.bottom-nav a::after,
+.mobile-menu a::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  clip-path: circle(0% at 50% 50%);
+  pointer-events: none;
+}
+.button:active::after,
+.icon-button:active::after,
+.primary-fab:active::after,
+.bottom-nav a:active::after,
+.mobile-menu a:active::after {
+  animation: md3-ripple 420ms var(--md-sys-motion-easing-standard) both;
+}
+
+@keyframes md3-ripple {
+  0% { opacity: .16; clip-path: circle(0% at 50% 50%); }
+  55% { opacity: .10; }
+  100% { opacity: 0; clip-path: circle(100% at 50% 50%); }
+}
+
+/* --------------------------------------------------------------------------
+   MOTION
+   Cards remain M3 Surface; hover only changes elevation and position.
+   -------------------------------------------------------------------------- */
+.subscription-card,
+.step-card,
+.community-link {
+  transition:
+    transform var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    box-shadow var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
+    border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+}
+.subscription-card:hover,
+.step-card:hover,
+.community-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--md-sys-color-shadow) 14%, transparent);
+}
+
+/* Navigation and FAB enter without bounce. */
+@keyframes md3-float-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes md3-menu-enter {
+  from { opacity: 0; transform: translateY(-8px) scale(.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes md3-menu-exit {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(-6px) scale(.97); }
+}
+
+/* Shared-axis motion for the one-page section changes/reveals. */
+:root.js-motion .reveal {
+  opacity: 0;
+  transform: translateX(12px);
+  transition:
+    opacity var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized),
+    transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized);
+}
+:root.js-motion .reveal.is-visible { opacity: 1; transform: translateX(0); }
+
+/* Anchor navigation also shares M3's calm, decelerated motion. */
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav,
+  .primary-fab,
+  .mobile-menu:not([hidden]),
+  .mobile-menu.is-closing { animation: none !important; }
+  .button:active::after,
+  .icon-button:active::after,
+  .primary-fab:active::after,
+  .bottom-nav a:active::after,
+  .mobile-menu a:active::after { animation: none !important; }
+  :root.js-motion .reveal { opacity: 1; transform: none; }
+}
