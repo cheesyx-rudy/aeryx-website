@@ -2,6 +2,17 @@
   "use strict";
 
   const root = document.documentElement;
+  const userAgent = navigator.userAgent || "";
+  const isAppleMobile = /iPad|iPhone|iPod/.test(userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isChromiumEngine = /(?:Chrome|Chromium|Edg|OPR|SamsungBrowser)\//.test(userAgent);
+  const supportsSvgBackdropFilter = Boolean(window.CSS && (
+    window.CSS.supports("backdrop-filter", "blur(1px) saturate(120%) url(#liquid-glass)")
+    || window.CSS.supports("-webkit-backdrop-filter", "blur(1px) saturate(120%) url(#liquid-glass)")
+  ));
+  root.classList.add(isChromiumEngine && !isAppleMobile && supportsSvgBackdropFilter
+    ? "liquid-glass-native"
+    : "liquid-glass-fallback");
   const themeButton = document.querySelector(".theme-toggle");
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const menuButton = document.querySelector(".menu-toggle");
