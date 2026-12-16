@@ -519,14 +519,12 @@
     if (statusPill) statusPill.dataset.power = on ? "on" : "off";
     if (statusLabel) statusLabel.textContent = on ? "Система активна" : "Питание отключено";
     ledMeshes.forEach(mesh => {
-      const isActivity = mesh.name.toLowerCase().startsWith("led_activity_");
-      const activeColor = isActivity ? 0xffb45f : 0x55df99;
-      const activeGlow = isActivity ? 0xe58a32 : 0x35cc82;
+      const isActivity = mesh.userData.ledKind === "activity";
       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       materials.forEach(material => {
-        material.color?.set(on ? activeColor : 0x29352f);
-        material.emissive?.set(on ? activeGlow : 0x000000);
-        material.emissiveIntensity = on ? 1.35 : 0;
+        material.color?.set(on ? (isActivity ? 0xffb45f : 0x55df99) : 0x29352f);
+        material.emissive?.set(on ? (isActivity ? 0xe58a32 : 0x35cc82) : 0x000000);
+        material.emissiveIntensity = on ? (isActivity ? 0.72 : 1.3) : 0;
       });
     });
   }
@@ -535,41 +533,19 @@
     const button = document.querySelector('[data-server-bay="' + key + '"]');
     if (!button) return;
     button.setAttribute("aria-pressed", String(open));
+    const label = button.querySelector(".server-control-copy small");
     const arrow = button.querySelector(".server-control-arrow");
+    if (label) label.textContent = open ? "Выдвинут · задвинуть" : "В стойке · выдвинуть";
     if (arrow) arrow.textContent = open ? "↙" : "↗";
   }
 
-  function toggleBank(key) {
+  function toggleServer(key) {
     const group = groups[key];
     if (!group) return;
     const open = !group.userData.open;
     group.userData.open = open;
-    group.userData.targetPosition.z = open ? 0.42 : 0;
+    group.userData.targetPosition.z = open ? 0.39 : 0;
     setGroupButton(key, open);
-  }
-
-  function toggleCover() {
-    const group=groups.cover;
-    if(!group)return;
-    const open=!group.userData.open;
-    group.userData.open=open;
-    group.userData.targetPosition.y=open?0.18:0;
-    const button=document.getElementById("server-cover-toggle");
-    button?.setAttribute("aria-pressed",String(open));
-    const label=document.getElementById("server-cover-label");
-    if(label)label.textContent=open?"Вернуть крышку":"Снять панель";
-  }
-
-  function toggleSide() {
-    const group=groups.sidepanel;
-    if(!group)return;
-    const open=!group.userData.open;
-    group.userData.open=open;
-    group.userData.targetPosition.x=open?0.22:0;
-    const button=document.getElementById("server-side-toggle");
-    button?.setAttribute("aria-pressed",String(open));
-    const label=document.getElementById("server-side-label");
-    if(label)label.textContent=open?"Установить панель":"Открыть доступ";
   }
 
   async function loadModel() {
@@ -578,7 +554,7 @@
     if(resizeObserver){resizeObserver.disconnect();resizeObserver=null;}
     if(loading)loading.hidden=false;
     if(loadError)loadError.hidden=true;
-    if(renderStatus)renderStatus.textContent="Генерация геометрии…";
+    if(renderStatus)renderStatus.textContent="Генерация стойки…";
     groups={};ledMeshes=[];
     try {
       const [THREE, orbitModule, loaderModule, scultaModule] = await Promise.all([
@@ -590,7 +566,7 @@
       three=THREE;
       const {OrbitControls}=orbitModule;
       const {GLTFLoader}=loaderModule;
-      if(renderStatus)renderStatus.textContent="Sculta · строим корпус";
+      if(renderStatus)renderStatus.textContent="Sculta · собираем стойку";
       const wasmResponse=await fetch(WASM_URL,{mode:"cors",cache:"force-cache"});
       if(!wasmResponse.ok)throw new Error("Sculta WASM: HTTP "+wasmResponse.status);
       const engine=await scultaModule.loadSculta(wasmResponse);
@@ -604,45 +580,47 @@
       } finally {
         session.free();
       }
-      if(renderStatus)renderStatus.textContent="Загружаем 3D-сцену";
+      if(renderStatus)renderStatus.textContent="Загружаем стойку";
       const buffer=glbBytes.buffer.slice(glbBytes.byteOffset,glbBytes.byteOffset+glbBytes.byteLength);
       const gltf=await new GLTFLoader().parseAsync(buffer,"");
       if(scene)scene.clear();
       scene=new THREE.Scene();
       scene.background=new THREE.Color(0x0d111a);
-      scene.fog=new THREE.Fog(0x0d111a,1.5,3.3);
+      scene.fog=new THREE.Fog(0x0d111a,7,14);
 
-      camera=new THREE.PerspectiveCamera(38,1,0.001,20);
-      camera.position.set(0.89,0.69,1.12);
-      camera.lookAt(0,0.35,0);
+      camera=new THREE.PerspectiveCamera(36,1,0.01,30);
+      camera.position.set(2.9,1.65,4.0);
+      camera.lookAt(0,1.08,0);
 
       renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
       renderer.outputColorSpace=THREE.SRGBColorSpace;
       renderer.toneMapping=THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure=1.25;
+      renderer.toneMappingExposure=1.22;
       renderer.shadowMap.enabled=true;
       renderer.shadowMap.type=THREE.PCFSoftShadowMap;
       viewport.appendChild(renderer.domElement);
 
-      const hemi=new THREE.HemisphereLight(0xc9d7ff,0x293044,2.1);
-      scene.add(hemi);
-      const key=new THREE.DirectionalLight(0xf2f1ff,3.0);
-      key.position.set(0.65,1.05,0.76);
-      key.castShadow=true;
-      key.shadow.mapSize.set(1024,1024);
-      scene.add(key);
-      const fill=new THREE.DirectionalLight(0x8dbfe6,1.5);
-      fill.position.set(-0.85,0.48,-0.42);
-      scene.add(fill);
-      const rim=new THREE.PointLight(0x9888ff,0.95,1.6);
-      rim.position.set(-0.38,0.52,0.38);
-      scene.add(rim);
+      scene.add(new THREE.HemisphereLight(0xc9d7ff,0x293044,2.25));
+      const keyLight=new THREE.DirectionalLight(0xf2f1ff,3.1);
+      keyLight.position.set(3.5,5.5,4.5);
+      keyLight.castShadow=true;
+      keyLight.shadow.mapSize.set(1536,1536);
+      keyLight.shadow.camera.near=0.1;
+      keyLight.shadow.camera.far=12;
+      scene.add(keyLight);
+      const fillLight=new THREE.DirectionalLight(0x8dbfe6,1.45);
+      fillLight.position.set(-4,2.8,-2.5);
+      scene.add(fillLight);
+      const rimLight=new THREE.PointLight(0x9888ff,0.75,7);
+      rimLight.position.set(-2,2.4,2.8);
+      scene.add(rimLight);
 
-      const grid=new THREE.GridHelper(1.4,28,0x3d4760,0x222b3c);
-      grid.position.y=-2;
-      if(Array.isArray(grid.material)){grid.material.forEach(m=>{m.transparent=true;m.opacity=.33;});}
-      else{grid.material.transparent=true;grid.material.opacity=.33;}
+      // Ground grid is aligned to the same zero plane as the cabinet feet.
+      const grid=new THREE.GridHelper(3.2,32,0x4b5870,0x273144);
+      grid.position.y=-0.004;
+      if(Array.isArray(grid.material)){grid.material.forEach(m=>{m.transparent=true;m.opacity=.27;});}
+      else{grid.material.transparent=true;grid.material.opacity=.27;}
       scene.add(grid);
 
       modelRoot=gltf.scene;
@@ -650,50 +628,61 @@
         if(node.isMesh){
           node.castShadow=true;
           node.receiveShadow=true;
-          node.userData.originalMaterial=node.material;
         }
       });
       scene.add(modelRoot);
       modelRoot.updateMatrixWorld(true);
 
-      function makeMotionGroup(key,prefix,pivot=null){
+      function makeMotionGroup(key,prefix){
         const nodes=[];
         modelRoot.traverse(node=>{
-          if(node.isMesh && node.name.toLowerCase().startsWith(prefix))nodes.push(node);
+          if(node.isMesh&&node.name.toLowerCase().startsWith(prefix.toLowerCase()))nodes.push(node);
         });
         if(!nodes.length)return null;
         const group=new THREE.Group();
-        group.name=key+"_motion";
-        if(pivot)group.position.copy(pivot);
+        group.name=key+"_assembly";
         modelRoot.add(group);
         nodes.forEach(node=>group.attach(node));
         group.userData.open=false;
         group.userData.targetPosition=group.position.clone();
         return group;
       }
-      for(let i=1;i<=4;i++)groups["bank"+i]=makeMotionGroup("bank"+i,"bank"+i+"_");
-      groups.cover=makeMotionGroup("cover","cover_");
-      groups.sidepanel=makeMotionGroup("sidepanel","sidepanel_");
+
+      // Each chassis is its own parent. Front LEDs and all inner parts inherit
+      // the same transform as the server when it slides on the guide rails.
+      for(let i=1;i<=7;i++){
+        groups["server"+i]=makeMotionGroup("server"+i,"server"+i+"_");
+      }
+      // Reference pose: the fourth server starts pulled out for inspection.
+      if(groups.server4){
+        groups.server4.userData.open=true;
+        groups.server4.position.z=0.39;
+        groups.server4.userData.targetPosition.z=0.39;
+      }
+
       modelRoot.traverse(node=>{
         if(!node.isMesh)return;
         const name=node.name.toLowerCase();
-        if(name.startsWith("led_")||name==="board_status_led")ledMeshes.push(node);
-        const prefixes=["bank1_","bank2_","bank3_","bank4_"];
-        const bank=prefixes.find(p=>name.startsWith(p));
-        if(bank)node.userData.control=bank.slice(0,-1);
-        if(name.startsWith("cover_"))node.userData.control="cover";
-        if(name.startsWith("sidepanel_"))node.userData.control="sidepanel";
+        if(name.includes("_led_power_")||name.includes("_led_activity_")){
+          node.userData.ledKind=name.includes("_led_activity_")?"activity":"power";
+          node.userData.ledPhase=ledMeshes.length*0.17;
+          ledMeshes.push(node);
+        }
+        for(let i=1;i<=7;i++){
+          if(name.startsWith("server"+i+"_"))node.userData.control="server"+i;
+        }
       });
       setStatus(powerOn);
+      for(let i=1;i<=7;i++)setGroupButton("server"+i,groups["server"+i]?.userData.open===true);
 
       controls=new OrbitControls(camera,renderer.domElement);
       controls.enableDamping=true;
-      controls.dampingFactor=.065;
+      controls.dampingFactor=.075;
       controls.enablePan=true;
-      controls.minDistance=0.62;
-      controls.maxDistance=1.9;
+      controls.minDistance=2.1;
+      controls.maxDistance=7.5;
       controls.maxPolarAngle=Math.PI*.49;
-      controls.target.set(0,0.35,0);
+      controls.target.set(0,1.08,0);
       controls.update();
       initialCamera=camera.position.clone();
       initialTarget=controls.target.clone();
@@ -723,33 +712,37 @@
         raycaster.setFromCamera(pointer,camera);
         const hit=raycaster.intersectObject(modelRoot,true)[0];
         pointerDown=null;
-        if(!hit)return;
-        const action=hit.object.userData.control;
-        if(action?.startsWith("bank"))toggleBank(action);
-        else if(action==="cover")toggleCover();
-        else if(action==="sidepanel")toggleSide();
+        if(hit?.object.userData.control)toggleServer(hit.object.userData.control);
       });
 
       if(loading)loading.hidden=true;
-      if(renderStatus)renderStatus.textContent="Sculta WASM · модель готова";
+      if(renderStatus)renderStatus.textContent="Sculta WASM · стойка готова";
       lastFrame=0;
       const tick=time=>{
         animationFrame=requestAnimationFrame(tick);
         const delta=lastFrame?Math.min((time-lastFrame)/1000,.05):0;
         lastFrame=time;
-        const settle = reducedMotion.matches ? 1 : 1 - Math.exp(-13 * delta);
+        const settle=reducedMotion.matches?1:1-Math.exp(-10*delta);
         Object.values(groups).forEach(group=>{
-          const target=group.userData.targetPosition;
+          const target=group?.userData.targetPosition;
           if(!target)return;
           group.position.lerp(target,settle);
           if(group.position.distanceToSquared(target)<0.0000001)group.position.copy(target);
         });
+        if(powerOn){
+          ledMeshes.forEach(mesh=>{
+            if(mesh.userData.ledKind!=="activity")return;
+            const intensity=0.55+0.55*(0.5+0.5*Math.sin(time/420+mesh.userData.ledPhase));
+            const materials=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+            materials.forEach(material=>{material.emissiveIntensity=intensity;});
+          });
+        }
         controls.update();
         renderer.render(scene,camera);
       };
       animationFrame=requestAnimationFrame(tick);
     } catch(error) {
-      console.error("Aeryx 3D server model:",error);
+      console.error("Aeryx 3D rack model:",error);
       if(loading)loading.hidden=true;
       if(loadError)loadError.hidden=false;
       if(renderStatus)renderStatus.textContent="Не удалось загрузить модель";
@@ -758,10 +751,8 @@
 
   powerButton?.addEventListener("click",()=>setStatus(!powerOn));
   document.querySelectorAll("[data-server-bay]").forEach(button=>{
-    button.addEventListener("click",()=>toggleBank(button.dataset.serverBay));
+    button.addEventListener("click",()=>toggleServer(button.dataset.serverBay));
   });
-  document.getElementById("server-cover-toggle")?.addEventListener("click",toggleCover);
-  document.getElementById("server-side-toggle")?.addEventListener("click",toggleSide);
   document.getElementById("server-reset-view")?.addEventListener("click",()=>{
     if(!camera||!controls||!initialCamera)return;
     camera.position.copy(initialCamera);
