@@ -568,7 +568,7 @@
       scene.add(modelRoot);
       modelRoot.updateMatrixWorld(true);
 
-      function makeMotionGroup(key,prefix){
+      function makeMotionGroup(key,prefix,pivot=null){
         const nodes=[];
         modelRoot.traverse(node=>{
           if(node.isMesh && node.name.toLowerCase().startsWith(prefix))nodes.push(node);
@@ -576,6 +576,7 @@
         if(!nodes.length)return null;
         const group=new THREE.Group();
         group.name=key+"_motion";
+        if(pivot)group.position.copy(pivot);
         modelRoot.add(group);
         nodes.forEach(node=>group.attach(node));
         group.userData.open=false;
@@ -584,7 +585,10 @@
       for(let i=1;i<=4;i++)groups["bank"+i]=makeMotionGroup("bank"+i,"bank"+i+"_");
       groups.cover=makeMotionGroup("cover","cover_");
       groups.sidepanel=makeMotionGroup("sidepanel","sidepanel_");
-      fanGroups=["fan1_","fan2_"].map((p,i)=>makeMotionGroup("fan"+(i+1),p)).filter(Boolean);
+      fanGroups=[
+        makeMotionGroup("fan1","fan1_",new THREE.Vector3(-0.082,0.255,0.105)),
+        makeMotionGroup("fan2","fan2_",new THREE.Vector3(0.082,0.255,0.105))
+      ].filter(Boolean);
 
       modelRoot.traverse(node=>{
         if(!node.isMesh)return;
