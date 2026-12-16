@@ -269,6 +269,7 @@
     const code = [
       'units("mm")',
       'def dark(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("chassis_dark",color=(0.075,0.085,0.11),metallic=0.38,roughness=0.43)',
+      'def graphite(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("graphite_trim",color=(0.17,0.19,0.24),metallic=0.54,roughness=0.36)',
       'def metal(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("brushed_steel",color=(0.64,0.68,0.74),metallic=0.72,roughness=0.29)',
       'def white(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("warm_silver",color=(0.84,0.87,0.91),metallic=0.32,roughness=0.36)',
       'def black(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("recess_black",color=(0.025,0.032,0.046),metallic=0.12,roughness=0.38)',
