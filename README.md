@@ -10,10 +10,12 @@
 - Контакт разработчика: [@ap_node](https://t.me/ap_node).
 - Предупреждение о возможных проблемах импорта в некоторых мобильных сетях при обращении к Cloudflare.
 
-## Публикация
+## Публикация через GitHub Pages
 
 Сайт не требует сборки и внешних JavaScript-библиотек. GitHub Actions публикует содержимое корня репозитория в GitHub Pages при каждом push в `main`.
 
-В репозитории открой **Settings → Pages** и выбери **GitHub Actions** в разделе **Build and deployment → Source**. После этого workflow `.github/workflows/deploy.yml` будет публиковать сайт.
+Для первичной инициализации Pages workflow использует секрет `PAGES_TOKEN`. Создай fine-grained personal access token только для репозитория `aeryx-website` с разрешением **Pages: Read and write**, затем добавь его в **Settings → Secrets and variables → Actions** под именем `PAGES_TOKEN`. Сам токен не добавляй в файлы репозитория и не отправляй в переписку.
+
+После добавления секрета открой **Actions → Deploy Aeryx website → Run workflow** или отправь новый коммит в `main`.
 
 Адрес сайта: https://cheesyx-rudy.github.io/aeryx-website/
