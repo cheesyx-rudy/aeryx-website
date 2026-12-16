@@ -13,14 +13,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=aurora-2026-03">
+  <link rel="stylesheet" href="./styles.css?v=server-3d-2026-12-16">
   <script>
     try {
       const theme = localStorage.getItem("aeryx-theme");
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     } catch {}
   </script>
-  <script src="./app.js?v=aurora-2026-03" defer></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
+  </script>
+  <script src="./app.js?v=server-3d-2026-12-16" defer></script>
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -58,6 +61,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m11-15.5a3.5 3.5 0 0 1 0 7m5 8.5v-1.5a3.5 3.5 0 0 0-2.5-3.36M10 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <span>Сообщество</span>
         </a>
+        <a href="#server" data-nav="server">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m4.5 7.7 7.5 4.2 7.5-4.2M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>3D-сервер</span>
+        </a>
       </nav>
 
       <div class="topbar-actions">
@@ -84,6 +91,7 @@
       <a href="#subscriptions">Подписки</a>
       <a href="#notice">Помощь с импортом</a>
       <a href="#community">Сообщество</a>
+      <a href="#server">3D-сервер</a>
     </nav>
   </header>
 
@@ -256,6 +264,90 @@
       </div>
     </section>
 
+
+    <section class="section-shell server-section" id="server">
+      <div class="section-heading server-section-heading">
+        <div>
+          <div class="eyebrow section-eyebrow">AERYX HARDWARE / 3D INSPECTION</div>
+          <h2>Сервер изнутри</h2>
+          <p>Покрути корпус, выдвинь дисковые модули и загляни внутрь.</p>
+        </div>
+        <div class="server-status-pill" id="server-status-pill" data-power="on">
+          <span class="server-status-dot"></span>
+          <span id="server-status-label">Система активна</span>
+        </div>
+      </div>
+
+      <div class="server-console">
+        <div class="server-stage">
+          <div class="server-viewer-panel">
+            <div class="server-viewer-toolbar">
+              <span class="server-viewport-name"><i></i> LIVE 3D VIEWPORT</span>
+              <span class="server-render-status" id="server-render-status">Подготовка модели…</span>
+            </div>
+            <div class="server-viewport" id="server-viewport" aria-label="Интерактивная трёхмерная модель сервера">
+              <div class="server-loading" id="server-loading">
+                <span class="server-loader"></span>
+                <strong>Собираем сервер</strong>
+                <small>Sculta · WebAssembly</small>
+              </div>
+              <div class="server-load-error" id="server-load-error" hidden>
+                <strong>Не удалось загрузить 3D-модель</strong>
+                <span>Проверь подключение к CDN и попробуй ещё раз.</span>
+                <button class="server-control-button" id="server-retry" type="button">Повторить загрузку</button>
+              </div>
+            </div>
+            <div class="server-viewer-footer">
+              <span>ЛКМ · вращение</span>
+              <span>Колесо · масштаб</span>
+              <span>ПКМ · перемещение</span>
+              <button type="button" class="server-reset-view" id="server-reset-view">Сбросить вид</button>
+            </div>
+          </div>
+
+          <aside class="server-inspector" aria-label="Управление моделью сервера">
+            <div class="server-inspector-heading">
+              <span class="server-inspector-kicker">УПРАВЛЕНИЕ УЗЛОМ</span>
+              <span class="server-inspector-id">AX / 01</span>
+            </div>
+
+            <div class="server-power-card">
+              <div class="server-power-copy">
+                <span>Питание</span>
+                <strong id="server-power-state">Включено</strong>
+              </div>
+              <button class="server-power-button" id="server-power-toggle" type="button" aria-pressed="true">
+                <span class="server-power-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8v9.1m5.8-6A8 8 0 1 1 6.2 5.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                <span id="server-power-action">Выключить</span>
+              </button>
+            </div>
+
+            <div class="server-control-block">
+              <div class="server-control-title"><span>Дисковые модули</span><small>4 блока</small></div>
+              <div class="server-bay-list">
+                <button class="server-control-button" type="button" data-server-bay="bank1" aria-pressed="false"><span class="server-control-number">01</span><span class="server-control-copy"><strong>Верхний блок</strong><small>4 накопителя</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="bank2" aria-pressed="false"><span class="server-control-number">02</span><span class="server-control-copy"><strong>Второй блок</strong><small>4 накопителя</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="bank3" aria-pressed="false"><span class="server-control-number">03</span><span class="server-control-copy"><strong>Третий блок</strong><small>4 накопителя</small></span><span class="server-control-arrow">↗</span></button>
+                <button class="server-control-button" type="button" data-server-bay="bank4" aria-pressed="false"><span class="server-control-number">04</span><span class="server-control-copy"><strong>Нижний блок</strong><small>4 накопителя</small></span><span class="server-control-arrow">↗</span></button>
+              </div>
+            </div>
+
+            <div class="server-control-block server-access-block">
+              <div class="server-control-title"><span>Доступ к корпусу</span><small>2 панели</small></div>
+              <button class="server-access-button" type="button" id="server-cover-toggle" aria-pressed="false"><span class="server-access-symbol">↑</span><span><strong>Верхняя крышка</strong><small id="server-cover-label">Снять панель</small></span></button>
+              <button class="server-access-button" type="button" id="server-side-toggle" aria-pressed="false"><span class="server-access-symbol">＋</span><span><strong>Боковая панель</strong><small id="server-side-label">Открыть доступ</small></span></button>
+            </div>
+
+            <div class="server-inspector-note">
+              <span class="server-note-dot"></span>
+              <span>Интерактивная визуализация. Переключатель питания меняет состояние модели и не управляет реальным оборудованием.</span>
+            </div>
+          </aside>
+        </div>
+        <div class="server-console-credit">Геометрия создаётся в браузере с помощью <a href="https://github.com/wrong-nebula/sculta" target="_blank" rel="noopener noreferrer">Sculta</a> · WebAssembly</div>
+      </div>
+    </section>
+
     <section class="section-shell notice-wrap" id="notice">
       <div class="network-notice reveal">
         <div class="notice-icon" aria-hidden="true">
@@ -317,6 +409,10 @@
     <a href="#subscriptions" data-nav="subscriptions" class="is-active">
       <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="13" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span>
       <span class="nav-label">Подписки</span>
+    </a>
+    <a href="#server" data-nav="server">
+      <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m4.5 7.7 7.5 4.2 7.5-4.2M12 12v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+      <span class="nav-label">3D-сервер</span>
     </a>
     <a href="#notice" data-nav="notice">
       <span class="nav-indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 21 20H3l9-16.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v5m0 2.8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
