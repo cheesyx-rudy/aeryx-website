@@ -914,6 +914,37 @@
     controls.target.copy(initialTarget);
     controls.update();
   });
+  document.querySelectorAll("[data-camera-view]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      if(!camera||!controls)return;
+      const view=button.dataset.cameraView;
+      const target=controls.target.clone();
+      const distance=Math.max(controls.minDistance,Math.min(controls.maxDistance,camera.position.distanceTo(target)));
+      const positions={
+        front:new three.Vector3(0,1.08,distance),
+        side:new three.Vector3(distance,1.08,0),
+        top:new three.Vector3(0,Math.max(3.2,distance),0.015)
+      };
+      const next=positions[view];
+      if(!next)return;
+      if(view==="top")next.y=Math.max(3.2,distance);
+      else next.multiplyScalar(1);
+      camera.position.copy(target).add(next);
+      camera.up.set(0,1,0);
+      camera.lookAt(target);
+      controls.update();
+      document.querySelectorAll("[data-camera-view]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+    });
+  });
+  document.querySelectorAll("[data-camera-zoom]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      if(!camera||!controls)return;
+      const direction=button.dataset.cameraZoom;
+      if(direction==="in")controls.dollyIn(1.18);
+      else controls.dollyOut(1.18);
+      controls.update();
+    });
+  });
   document.getElementById("server-retry")?.addEventListener("click",loadModel);
   loadModel();
 })();
