@@ -628,9 +628,18 @@
       rimLight.position.set(-2,2.4,2.8);
       scene.add(rimLight);
 
-      // Ground grid is aligned to the same zero plane as the cabinet feet.
+      // Matte floor receives the rack shadow; the grid is lifted only 1 mm to avoid z-fighting.
+      const floor=new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6,3.6),
+        new THREE.MeshStandardMaterial({color:0x101620,roughness:0.92,metalness:0.06})
+      );
+      floor.rotation.x=-Math.PI/2;
+      floor.position.y=0;
+      floor.receiveShadow=true;
+      scene.add(floor);
+
       const grid=new THREE.GridHelper(3.2,32,0x4b5870,0x273144);
-      grid.position.y=-0.004;
+      grid.position.y=0.001;
       if(Array.isArray(grid.material)){grid.material.forEach(m=>{m.transparent=true;m.opacity=.27;});}
       else{grid.material.transparent=true;grid.material.opacity=.27;}
       scene.add(grid);
