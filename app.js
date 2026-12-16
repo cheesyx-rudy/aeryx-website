@@ -353,6 +353,48 @@
           id+'_vent3 = black(5,3,23,'+(x-11)+',-257,'+(z-2)+')',
           'led_'+bank+'_'+(col+1)+' = green(6,4,6,'+(x+30)+',-260,'+(z-25)+')'
         );
+        // Each caddy has a different visible hardware layout, not a blank identical block.
+        const topZ=z+37;
+        code.push(
+          id+'_pcb = board(66,220,3,'+x+',-35,'+topZ+')',
+          id+'_connector = steel(54,12,5,'+x+',-146,'+(topZ+4)+')'
+        );
+        if(col===0){
+          code.push(
+            id+'_ssd_controller = black(28,34,7,'+(x-12)+',-24,'+(topZ+7)+')',
+            id+'_ssd_nand1 = black(18,26,5,'+(x+17)+',-65,'+(topZ+6)+')',
+            id+'_ssd_nand2 = black(18,26,5,'+(x+17)+',-28,'+(topZ+6)+')',
+            id+'_ssd_nand3 = black(18,26,5,'+(x-17)+',14,'+(topZ+6)+')',
+            id+'_ssd_cap = steel(8,12,8,'+(x-21)+',70,'+(topZ+7)+')'
+          );
+        }else if(col===1){
+          code.push(
+            id+'_hdd_platter = cyl(27,3,segs=40,axis=z,at=('+x+',-10,'+(topZ+5)+')) | color(0.69,0.72,0.78)',
+            id+'_hdd_hub = cyl(8,5,segs=24,axis=z,at=('+x+',-10,'+(topZ+9)+')) | color(0.24,0.28,0.35)',
+            id+'_hdd_arm = steel(4,72,3,'+(x+12)+',-47,'+(topZ+8)+')',
+            id+'_hdd_logic = board(44,48,3,'+(x-7)+',78,'+(topZ+5)+')',
+            id+'_hdd_chip = black(18,18,6,'+(x-7)+',78,'+(topZ+9)+')'
+          );
+        }else if(col===2){
+          code.push(
+            id+'_nvme_module = board(34,150,3,'+x+',-25,'+(topZ+5)+')',
+            id+'_nvme_chip1 = black(22,25,6,'+x+',-55,'+(topZ+10)+')',
+            id+'_nvme_chip2 = black(22,25,6,'+x+',-12,'+(topZ+10)+')',
+            id+'_nvme_chip3 = black(22,25,6,'+x+',31,'+(topZ+10)+')',
+            id+'_nvme_screw = steel(7,7,3,'+x+',48,'+(topZ+10)+')'
+          );
+        }else{
+          code.push(
+            id+'_raid_board = board(60,185,3,'+x+',-18,'+(topZ+5)+')',
+            id+'_raid_heatsink = pale(38,42,12,'+x+',-22,'+(topZ+14)+')',
+            id+'_raid_port1 = steel(18,16,13,'+(x-17)+',-110,'+(topZ+12)+')',
+            id+'_raid_port2 = steel(18,16,13,'+(x+17)+',-110,'+(topZ+12)+')',
+            id+'_raid_cache = black(22,25,6,'+x+',48,'+(topZ+10)+')'
+          );
+        }
+        for(let chip=0;chip<3;chip++){
+          code.push(id+'_reg_'+chip+' = amber(7,9,4,'+(x-23+chip*23)+',112,'+(topZ+5)+')');
+        }
       });
     });
 
@@ -586,8 +628,8 @@
       groups.cover=makeMotionGroup("cover","cover_");
       groups.sidepanel=makeMotionGroup("sidepanel","sidepanel_");
       fanGroups=[
-        makeMotionGroup("fan1","fan1_",new THREE.Vector3(-0.082,0.255,0.105)),
-        makeMotionGroup("fan2","fan2_",new THREE.Vector3(0.082,0.255,0.105))
+        makeMotionGroup("fan1","fan1_",new THREE.Vector3(-0.082,0.255,-0.105)),
+        makeMotionGroup("fan2","fan2_",new THREE.Vector3(0.082,0.255,-0.105))
       ].filter(Boolean);
 
       modelRoot.traverse(node=>{
