@@ -20,6 +20,7 @@
   <script src="./app.js" defer></script>
 </head>
 <body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="topbar">
@@ -59,6 +60,11 @@
             </span>
           </span>
         </button>
+        <button class="icon-button snow-toggle" type="button" aria-label="Выключить снег" aria-pressed="true" title="Снег включён">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.8v18.4M4.05 7.4l15.9 9.2M4.05 16.6l15.9-9.2M9.3 4.35 12 7l2.7-2.65M9.3 19.65 12 17l2.7 2.65M3.3 10.1 7 9.2l-.9-3.7M20.7 13.9l-3.7.9.9 3.7M3.3 13.9l3.7.9-.9 3.7M20.7 10.1l-3.7-.9.9-3.7" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
         <a class="button button-tonal header-telegram" href="https://t.me/AeryxVPN" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-6.2 16-3.6-7.2L4 9.2 21 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m21 4-9.8 8.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <span>Telegram</span>
@@ -80,6 +86,12 @@
     <section class="hero section-shell" id="top">
       <div class="hero-copy">
         <div class="eyebrow"><span class="eyebrow-dot"></span> AERYX PROJECT <span class="eyebrow-divider">/</span> SUBSCRIPTIONS</div>
+        <div class="winter-pill" aria-label="Новогодний режим">
+          <span class="winter-sparkle" aria-hidden="true">✦</span>
+          <span class="winter-label">WINTER EDITION</span>
+          <span class="winter-separator"></span>
+          <span id="new-year-countdown">Скоро Новый год</span>
+        </div>
         <h1>Твой доступ<br><span>к экосистеме Aeryx.</span></h1>
         <p class="hero-description">Основная подписка, AeryxMIX и партнёрские зеркала — все актуальные источники проекта на одной странице.</p>
         <div class="hero-actions">
