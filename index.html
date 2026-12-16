@@ -7,9 +7,12 @@
   <meta name="description" content="Официальная страница подписок AeryxVPN и AeryxMIX. Основные подписки, партнёрские зеркала, Telegram-каналы и контакт разработчика.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Aeryx — подписки проекта">
-  <meta property="og:description" content="Все подписки AeryxVPN в одном месте. Выберите источник и скопируйте ссылку.">
+  <meta property="og:description" content="Основная подписка AeryxVPN, AeryxMIX и партнёрские зеркала.">
   <title>Aeryx — подписки проекта</title>
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script>
     try {
@@ -82,83 +85,48 @@
     </nav>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero section-shell" id="top">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> AERYX PROJECT <span class="eyebrow-divider">/</span> SUBSCRIPTIONS</div>
-        <div class="winter-pill" aria-label="Новогодний режим">
-          <span class="winter-sparkle" aria-hidden="true">✦</span>
-          <span class="winter-label">WINTER EDITION</span>
-          <span class="winter-separator"></span>
-          <span id="new-year-countdown">Скоро Новый год</span>
-        </div>
-        <h1>Твой доступ<br><span>к экосистеме Aeryx.</span></h1>
-        <p class="hero-description">Основная подписка, AeryxMIX и партнёрские зеркала — все актуальные источники проекта на одной странице.</p>
+        <div class="eyebrow">AERYX PROJECT <span class="eyebrow-divider">/</span> SUBSCRIPTIONS</div>
+        <h1>Подписки<br><span>проекта Aeryx.</span></h1>
+        <p class="hero-description">Основная подписка, AeryxMIX и три партнёрских зеркала. Все источники собраны на одной странице.</p>
         <div class="hero-actions">
           <a class="button button-filled" href="#subscriptions">
-            <span>Выбрать подписку</span>
+            <span>Смотреть подписки</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="button button-text" href="https://t.me/AeryxVPN" target="_blank" rel="noopener noreferrer">Новости проекта</a>
+          <a class="button button-text" href="https://t.me/AeryxVPN" target="_blank" rel="noopener noreferrer">Канал проекта</a>
         </div>
-        <div class="hero-meta">
-          <span class="meta-avatar">A</span>
-          <span>Проект AeryxVPN</span>
-          <span class="meta-dot"></span>
-          <span>5 источников</span>
-        </div>
+        <div class="hero-meta"><span class="hero-meta-count">05</span><span>доступных источников</span></div>
       </div>
-
-      <div class="hero-art" aria-label="Схема экосистемы Aeryx">
-        <div class="hero-ambient-glow"></div>
-        <div class="network-window">
-          <div class="network-window-top">
-            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <span class="window-kicker">AERYX / NETWORK MAP</span>
-            <span class="window-live"><i></i> ACTIVE</span>
+      <aside class="hero-summary" aria-label="Структура проекта">
+        <div class="summary-header">
+          <div><span class="summary-label">СТРУКТУРА ПРОЕКТА</span><h2>Пять источников</h2></div>
+          <span class="summary-count">05</span>
+        </div>
+        <div class="summary-list">
+          <div class="summary-row">
+            <span class="summary-icon summary-icon-primary">A</span>
+            <span class="summary-text"><strong>AeryxVPN</strong><small>Основная подписка</small></span>
+            <span class="summary-role">Основной</span>
           </div>
-          <div class="network-window-body">
-            <div class="network-heading">
-              <span class="network-logo" aria-hidden="true">
-                <svg viewBox="0 0 40 40" fill="none"><path d="M20 5.5 34 31H6L20 5.5Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="m20 16 8.2 15H11.8L20 16Z" fill="currentColor" opacity=".22"/><path d="M14.4 25.8h11.2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
-              </span>
-              <span class="network-heading-copy"><small>PROJECT ECOSYSTEM</small><strong>Aeryx Network</strong><em>Все источники в одном месте</em></span>
-              <span class="network-counter"><strong>05</strong><small>ИСТОЧНИКОВ</small></span>
-            </div>
-
-            <div class="network-connectors" aria-hidden="true">
-              <span class="connector-stem"></span><span class="connector-branch"></span>
-              <i class="connector-dot connector-dot-one"></i><i class="connector-dot connector-dot-two"></i><i class="connector-dot connector-dot-three"></i>
-            </div>
-
-            <div class="network-services">
-              <div class="network-service service-primary">
-                <span class="service-icon service-icon-a">A</span>
-                <span class="service-copy"><strong>AeryxVPN</strong><small>Основная подписка</small></span>
-                <span class="service-badge">CORE</span>
-              </div>
-              <div class="network-service service-mix">
-                <span class="service-icon service-icon-m">M</span>
-                <span class="service-copy"><strong>AeryxMIX</strong><small>Общая подборка</small></span>
-                <span class="service-badge">MIX</span>
-              </div>
-              <div class="network-service service-partners">
-                <span class="service-icon service-icon-p">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="6" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2" fill="currentColor"/><path d="M8 12h5m3-4-3 3m0 2 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                </span>
-                <span class="service-copy"><strong>Партнёрские зеркала</strong><small>Ещё три источника</small></span>
-                <span class="service-badge">×3</span>
-              </div>
-            </div>
+          <div class="summary-row">
+            <span class="summary-icon summary-icon-secondary">M</span>
+            <span class="summary-text"><strong>AeryxMIX</strong><small>Смешанная подборка</small></span>
+            <span class="summary-role">MIX</span>
           </div>
-          <div class="network-window-footer">
-            <span><i class="footer-status-dot"></i> ЕДИНАЯ ТОЧКА ДОСТУПА</span>
-            <span>EST. AERYX PROJECT</span>
+          <div class="summary-row">
+            <span class="summary-icon summary-icon-tertiary">3</span>
+            <span class="summary-text"><strong>Партнёрские зеркала</strong><small>Дополнительные источники</small></span>
+            <span class="summary-role">×3</span>
           </div>
         </div>
-        <div class="hero-note hero-note-top"><span class="hero-note-icon">✦</span><span><small>MADE AS ONE</small><strong>One ecosystem</strong></span></div>
-        <div class="hero-note hero-note-bottom"><span class="hero-note-icon hero-note-snow">❄</span><span><small>WINTER MODE</small><strong>Snow is falling</strong></span></div>
-      </div>    </section>
+        <a class="summary-link" href="#subscriptions">Все ссылки и адреса
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </aside>
+    </section>
 
     <section class="section-shell subscriptions-section" id="subscriptions">
       <div class="section-heading">
