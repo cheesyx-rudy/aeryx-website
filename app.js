@@ -281,7 +281,11 @@
       '# Outer chassis',
       'case_floor = dark(408,500,24,0,0,18)',
       'case_left = dark(18,492,690,-205,0,365)',
-      'case_right = dark(18,492,690,205,0,365)',
+      '# Open right-side service frame: no solid wall behind the removable panel',
+      'case_right_front_post = graphite(18,18,660,205,-235,365)',
+      'case_right_rear_post = graphite(18,18,660,205,235,365)',
+      'case_right_top_rail = graphite(18,480,18,205,0,700)',
+      'case_right_bottom_rail = graphite(18,480,18,205,0,42)',
       'case_back = graphite(390,18,680,0,241,370)',
       'case_inner_floor = board(365,440,8,0,8,42)',
       'case_top_rail_left = steel(22,470,18,-184,5,704)',
@@ -498,7 +502,7 @@
     if (!group) return;
     const open = !group.userData.open;
     group.userData.open = open;
-    group.position.z = open ? 0.112 : 0;
+    group.userData.targetPosition.z = open ? 0.42 : 0;
     setGroupButton(key, open);
   }
 
@@ -507,7 +511,7 @@
     if(!group)return;
     const open=!group.userData.open;
     group.userData.open=open;
-    group.position.y=open?0.118:0;
+    group.userData.targetPosition.y=open?0.18:0;
     const button=document.getElementById("server-cover-toggle");
     button?.setAttribute("aria-pressed",String(open));
     const label=document.getElementById("server-cover-label");
@@ -519,7 +523,7 @@
     if(!group)return;
     const open=!group.userData.open;
     group.userData.open=open;
-    group.position.x=open?0.142:0;
+    group.userData.targetPosition.x=open?0.22:0;
     const button=document.getElementById("server-side-toggle");
     button?.setAttribute("aria-pressed",String(open));
     const label=document.getElementById("server-side-label");
@@ -622,14 +626,15 @@
         modelRoot.add(group);
         nodes.forEach(node=>group.attach(node));
         group.userData.open=false;
+        group.userData.targetPosition=group.position.clone();
         return group;
       }
       for(let i=1;i<=4;i++)groups["bank"+i]=makeMotionGroup("bank"+i,"bank"+i+"_");
       groups.cover=makeMotionGroup("cover","cover_");
       groups.sidepanel=makeMotionGroup("sidepanel","sidepanel_");
       fanGroups=[
-        makeMotionGroup("fan1","fan1_",new THREE.Vector3(-0.082,0.255,-0.105)),
-        makeMotionGroup("fan2","fan2_",new THREE.Vector3(0.082,0.255,-0.105))
+        makeMotionGroup("fan1","fan1_blade_",new THREE.Vector3(-0.082,0.255,0.105)),
+        makeMotionGroup("fan2","fan2_blade_",new THREE.Vector3(0.082,0.255,0.105))
       ].filter(Boolean);
 
       modelRoot.traverse(node=>{
@@ -695,8 +700,15 @@
         animationFrame=requestAnimationFrame(tick);
         const delta=lastFrame?Math.min((time-lastFrame)/1000,.05):0;
         lastFrame=time;
+        const settle = reducedMotion.matches ? 1 : 1 - Math.exp(-13 * delta);
+        Object.values(groups).forEach(group=>{
+          const target=group.userData.targetPosition;
+          if(!target)return;
+          group.position.lerp(target,settle);
+          if(group.position.distanceToSquared(target)<0.0000001)group.position.copy(target);
+        });
         if(powerOn&&!reducedMotion.matches){
-          fanGroups.forEach((fan,index)=>{fan.rotation.y+=(index===0?1:-1)*delta*15;});
+          fanGroups.forEach((fan,index)=>{fan.rotation.y+=(index===0?1:-1)*delta*13;});
         }
         controls.update();
         renderer.render(scene,camera);
