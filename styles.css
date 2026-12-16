@@ -657,6 +657,8 @@ main > section:target {
 /* Navigation Bar: only the floating dock is refractive. */
 @media (max-width: 680px) {
   .bottom-nav.liquid-glass {
+    position: fixed;
+    z-index: 25;
     background: var(--md-sys-glass-tint);
     border-color: var(--md-sys-glass-border);
     box-shadow: var(--md-sys-glass-edge);
@@ -665,7 +667,12 @@ main > section:target {
 }
 
 /* FAB: keep label contrast against changing content behind the glass. */
+
+/* Restore the floating positioning after the shared glass primitive.
+   The generic .liquid-glass uses position:relative for its specular pseudo-element. */
 .primary-fab.liquid-glass {
+  position: fixed;
+  z-index: 15;
   color: var(--on-surface);
   background: var(--md-sys-glass-tint);
   border-color: var(--md-sys-glass-border);
