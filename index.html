@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=server-rack-2026-12-16b">
+  <link rel="stylesheet" href="./styles.css?v=aeryx-website-2026-12-16-dc">
   <script>
     try {
       const theme = localStorage.getItem("aeryx-theme");
@@ -23,7 +23,7 @@
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
   </script>
-  <script src="./app.js?v=server-rack-audio-2026-12-16a" defer></script>
+  <script src="./app.js?v=aeryx-website-2026-12-16-dc" defer></script>
 </head>
 <body>
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
@@ -77,6 +77,7 @@
             <path d="M12 2.8v18.4M4.05 7.4l15.9 9.2M4.05 16.6l15.9-9.2M9.3 4.35 12 7l2.7-2.65M9.3 19.65 12 17l2.7 2.65M3.3 10.1 7 9.2l-.9-3.7M20.7 13.9l-3.7.9.9 3.7M3.3 13.9l3.7.9-.9 3.7M20.7 10.1l-3.7-.9.9-3.7" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </button>
+        <a class="button button-donate-header" href="https://finance.ozon.ru/apps/sbp/ozonbankpay/019f19ab-4b80-7305-b329-d220f56e203b" target="_blank" rel="noopener noreferrer"><span class="donate-header-dot"></span><span>Поддержать</span></a>
         <a class="button button-tonal header-telegram" href="https://t.me/AeryxVPN" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-6.2 16-3.6-7.2L4 9.2 21 4Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m21 4-9.8 8.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
           <span>Telegram</span>
@@ -92,6 +93,7 @@
       <a href="#notice">Помощь с импортом</a>
       <a href="#community">Сообщество</a>
       <a href="#server">3D-сервер</a>
+      <a href="#support">Поддержать проект</a>
     </nav>
   </header>
 
@@ -318,6 +320,12 @@
               <span>ПКМ · перемещение</span>
               <span class="server-indicator-legend"><i class="server-led-dot is-power"></i>Питание</span>
               <span class="server-indicator-legend"><i class="server-led-dot is-activity"></i>Активность</span>
+              <div class="server-camera-controls" role="group" aria-label="Ракурс камеры">
+                <button type="button" data-camera-view="front" aria-pressed="false">Спереди</button>
+                <button type="button" data-camera-view="side" aria-pressed="false">Сбоку</button>
+                <button type="button" data-camera-view="top" aria-pressed="false">Сверху</button>
+                <span class="server-zoom-controls"><button type="button" data-camera-zoom="out" aria-label="Уменьшить масштаб">−</button><button type="button" data-camera-zoom="in" aria-label="Увеличить масштаб">+</button></span>
+              </div>
               <button type="button" class="server-reset-view" id="server-reset-view">Сбросить вид</button>
             </div>
           </div>
@@ -363,6 +371,24 @@
     </section>
 
 
+
+    <section class="section-shell support-section" id="support">
+      <div class="support-card">
+        <div class="support-visual" aria-hidden="true">
+          <span class="support-orbit support-orbit-one"></span><span class="support-orbit support-orbit-two"></span>
+          <span class="support-core"><svg viewBox="0 0 32 32" fill="none"><path d="M16 4 27 25H5L16 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 12v8m0 3h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="support-copy">
+          <span class="eyebrow section-eyebrow">ПОДДЕРЖКА AERYX</span>
+          <h2>Поддержать разработку</h2>
+          <p>Поддержка помогает оплачивать инфраструктуру и продолжать работу над проектом. Любой вклад добровольный.</p>
+        </div>
+        <a class="button support-donate-button" href="https://finance.ozon.ru/apps/sbp/ozonbankpay/019f19ab-4b80-7305-b329-d220f56e203b" target="_blank" rel="noopener noreferrer">
+          <span>Поддержать проект</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </section>
 
     <section class="section-shell how-section" id="how">
       <div class="section-heading compact-heading">
