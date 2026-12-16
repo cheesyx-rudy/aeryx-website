@@ -351,6 +351,7 @@ svg { display:block; width:20px; height:20px; flex:0 0 auto; }
 /* Theme changes are the only color transitions intentionally lengthened. */
 .theme-transitioning,
 .theme-transitioning * {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
   transition-duration: var(--md-sys-motion-duration-medium) !important;
 }
 
@@ -547,10 +548,20 @@ svg { display:block; width:20px; height:20px; flex:0 0 auto; }
 }
 :root.js-motion .reveal.is-visible { opacity: 1; transform: translateX(0); }
 
-/* Anchor navigation also shares M3's calm, decelerated motion. */
+/* Anchor navigation also shares M3's calm, decelerated motion.
+   Target sections get a 400ms horizontal fade/slide when a page anchor changes. */
 html { scroll-behavior: smooth; }
+@keyframes md3-shared-axis-enter {
+  from { opacity: .72; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+main > section:target {
+  animation: md3-shared-axis-enter var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-emphasized) both;
+}
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  main > section:target { animation: none !important; }
   .bottom-nav,
   .primary-fab,
   .mobile-menu:not([hidden]),
