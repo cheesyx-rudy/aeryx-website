@@ -327,11 +327,11 @@
       for(let col=0;col<30;col++){
         const x=-345+col*15.3;
         const z=1950+row*13;
-        code.push('top_panel_perforation_'+row+'_'+col+' = black(3,3,3,'+x+',-363,'+z+')');
+        code.push('top_panel_perforation_'+row+'_'+col+' = black(3,3,3,'+x+',-362.5,'+z+')');
       }
     }
     for(let i=0;i<4;i++){
-      const x=220+i*66;
+      const x=180+i*55;
       code.push('top_panel_window_'+i+' = black(48,4,38,'+x+',-364,1980)');
     }
 
@@ -401,12 +401,12 @@
         id+'_pcb_standoff_fr = metal(10,10,8,285,-210,'+(z-91)+')',
         id+'_pcb_standoff_rl = metal(10,10,8,-285,210,'+(z-91)+')',
         id+'_pcb_standoff_rr = metal(10,10,8,285,210,'+(z-91)+')',
-        id+'_rear_white_plate = white(550,14,132,0,270,'+(z-18)+')',
-        id+'_rear_plate_dark_io = black(500,3,70,0,261,'+(z-12)+')',
+        id+'_rear_white_plate = white(550,14,132,0,278,'+(z-18.5)+')',
+        id+'_rear_plate_dark_io = black(500,3,70,0,270.5,'+(z-12)+')',
         id+'_psu_left = white(126,142,82,-232,153,'+(z-45)+')',
         id+'_psu_right = white(126,142,82,232,153,'+(z-45)+')',
-        id+'_psu_grille_left = graphite(90,5,52,-232,78,'+(z-45)+')',
-        id+'_psu_grille_right = graphite(90,5,52,232,78,'+(z-45)+')',
+        id+'_psu_grille_left = graphite(90,5,52,-232,80.5,'+(z-45)+')',
+        id+'_psu_grille_right = graphite(90,5,52,232,80.5,'+(z-45)+')',
         id+'_controller_chip = black(58,58,12,145,-45,'+(z-77)+')',
         id+'_controller_cap = metal(42,42,3,145,-45,'+(z-69)+')'
       );
@@ -415,8 +415,8 @@
         code.push(
           id+'_vertical_module_'+m+' = pcb(20,72,78,'+x+',42,'+(z-46)+')',
           id+'_vertical_module_edge_'+m+' = metal(22,5,72,'+x+',5,'+(z-45)+')',
-          id+'_vertical_module_chip_a_'+m+' = black(12,12,8,'+x+',25,'+(z-45)+')',
-          id+'_vertical_module_chip_b_'+m+' = black(12,12,8,'+x+',56,'+(z-45)+')'
+          id+'_vertical_module_chip_a_'+m+' = black(12,8,8,'+x+',2,'+(z-60)+')',
+          id+'_vertical_module_chip_b_'+m+' = black(12,8,8,'+x+',2,'+(z-30)+')'
         );
       }
       for(let h=0;h<2;h++){
@@ -464,9 +464,9 @@
           const x=-210+d*210;
           code.push(
             id+'_storage_base_'+d+' = dark(170,150,8,'+x+',-150,'+(z-78)+')',
-            id+'_storage_platter_'+d+' = cyl(46,4,segs=40,axis=z,at=('+x+',-150,'+(z-69)+')) | color(0.72,0.76,0.83)',
-            id+'_storage_spindle_'+d+' = cyl(12,7,segs=24,axis=z,at=('+x+',-150,'+(z-63)+')) | color(0.23,0.27,0.34)',
-            id+'_storage_arm_'+d+' = metal(5,75,4,'+(x+18)+',-184,'+(z-60)+')'
+            id+'_storage_platter_'+d+' = cyl(46,4,segs=40,axis=z,at=('+x+',-150,'+(z-72)+')) | color(0.72,0.76,0.83)',
+            id+'_storage_spindle_'+d+' = cyl(12,7,segs=24,axis=z,at=('+x+',-150,'+(z-66.5)+')) | color(0.23,0.27,0.34)',
+            id+'_storage_arm_'+d+' = metal(5,75,4,'+(x+18)+',-184,'+(z-68)+')'
           );
         }
       }else{
@@ -486,8 +486,8 @@
       }
       code.push(
         id+'_rear_cable_guide = graphite(620,16,16,0,252,'+(z+76)+')',
-        id+'_side_guide_left = metal(10,520,10,-335,0,'+(z-86)+')',
-        id+'_side_guide_right = metal(10,520,10,335,0,'+(z-86)+')',
+        id+'_side_guide_left = metal(10,520,10,-335,0,'+(z-89)+')',
+        id+'_side_guide_right = metal(10,520,10,335,0,'+(z-89)+')',
         id+'_front_status_bar = black(180,4,12,0,-337,'+(z+91)+')',
         id+'_front_status_green = green(10,4,8,0,-340,'+(z+91)+')'
       );
