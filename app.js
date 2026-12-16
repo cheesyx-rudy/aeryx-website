@@ -268,11 +268,11 @@
   function modelScript() {
     const code = [
       'units("mm")',
-      'def dark(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.075,0.085,0.11)',
-      'def metal(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.64,0.68,0.74)',
-      'def white(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.84,0.87,0.91)',
-      'def black(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.025,0.032,0.046)',
-      'def pcb(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.075,0.29,0.19)',
+      'def dark(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("chassis_dark",color=(0.075,0.085,0.11),metallic=0.38,roughness=0.43)',
+      'def metal(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("brushed_steel",color=(0.64,0.68,0.74),metallic=0.72,roughness=0.29)',
+      'def white(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("warm_silver",color=(0.84,0.87,0.91),metallic=0.32,roughness=0.36)',
+      'def black(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("recess_black",color=(0.025,0.032,0.046),metallic=0.12,roughness=0.38)',
+      'def pcb(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | mat("pcb_green",color=(0.075,0.29,0.19),metallic=0.04,roughness=0.72)',
       'def green(a,b,c,x,y,z) = box(a,b,c,at=(x,y,z)) | color(0.20,0.88,0.52)',
       '',
       '# CABINET AND FOUR FLOOR-LEVEL LEGS',
@@ -289,10 +289,10 @@
       'foot_fr = cyl(34,100,segs=8,axis=z,at=(330,-270,50)) | color(0.22,0.24,0.29)',
       'foot_rl = cyl(34,100,segs=8,axis=z,at=(-330,270,50)) | color(0.22,0.24,0.29)',
       'foot_rr = cyl(34,100,segs=8,axis=z,at=(330,270,50)) | color(0.22,0.24,0.29)',
-      'foot_pad_fl = metal(58,58,8,-330,-270,4)',
-      'foot_pad_fr = metal(58,58,8,330,-270,4)',
-      'foot_pad_rl = metal(58,58,8,-330,270,4)',
-      'foot_pad_rr = metal(58,58,8,330,270,4)',
+      'foot_pad_fl = white(58,58,8,-330,-270,4)',
+      'foot_pad_fr = white(58,58,8,330,-270,4)',
+      'foot_pad_rl = white(58,58,8,-330,270,4)',
+      'foot_pad_rr = white(58,58,8,330,270,4)',
       '',
       '# TWO SIDE VENTILATION SECTIONS ON EACH SIDE',
       'vent_left_upper = black(5,220,250,-411,0,1530)',
@@ -312,7 +312,7 @@
         const z=section===0?690:1530;
         for(let slot=0;slot<15;slot++){
           const y=-94+slot*13;
-          code.push('side_vent_slit_'+side+'_'+section+'_'+slot+' = metal(4,7,9,'+(side*414)+','+y+','+(z-100+slot*13)+')');
+          code.push('side_vent_slit_'+side+'_'+section+'_'+slot+' = metal(4,7,196,'+(side*414)+','+y+','+z+')');
         }
       }
     }
@@ -367,11 +367,22 @@
           code.push(id+'_top_vent_'+v+' = black(5,55,3,'+(-300+v*45)+',-175,'+(z+105)+')');
         }
       }else{
+        // The lifted panel stays parallel to the chassis and rests on two rear stays.
         code.push(
           id+'_open_rim_left = metal(10,555,8,-338,0,'+(z+94)+')',
           id+'_open_rim_right = metal(10,555,8,338,0,'+(z+94)+')',
-          id+'_open_rim_rear = metal(670,10,8,0,284,'+(z+94)+')'
+          id+'_open_rim_rear = metal(670,10,8,0,284,'+(z+94)+')',
+          id+'_raised_cover = dark(690,560,12,0,0,'+(z+220)+')',
+          id+'_cover_stay_left = metal(8,12,126,-300,255,'+(z+155)+')',
+          id+'_cover_stay_right = metal(8,12,126,300,255,'+(z+155)+')'
         );
+        for(let group=0;group<5;group++){
+          for(let slit=0;slit<3;slit++){
+            const x=-250+group*125;
+            const y=-220+slit*10;
+            code.push(id+'_raised_cover_vent_'+group+'_'+slit+' = black(48,4,3,'+x+','+y+','+(z+226)+')');
+          }
+        }
       }
 
       // Identical 2 x 4 face grid, handles, locks and two LEDs in each bay.
