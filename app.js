@@ -29,9 +29,9 @@
     if (themeColor) themeColor.setAttribute("content", themeColors[next]);
     if (themeButton) {
       const isDark = next === "dark";
-      themeButton.setAttribute("aria-pressed", String(isDark));
-      themeButton.setAttribute("aria-label", isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему");
-      themeButton.setAttribute("title", isDark ? "Светлая тема" : "Тёмная тема");
+      themeButton.setAttribute("aria-checked", String(isDark));
+      themeButton.setAttribute("aria-label", isDark ? "Тёмная тема включена. Переключить на светлую" : "Светлая тема включена. Переключить на тёмную");
+      themeButton.setAttribute("title", isDark ? "Тёмная тема" : "Светлая тема");
     }
     if (persist) {
       try { localStorage.setItem("aeryx-theme", next); } catch {}
@@ -97,17 +97,20 @@
       const value = button.getAttribute("data-copy");
       if (!value || button.disabled) return;
       const original = button.innerHTML;
+      const isFab = button.classList.contains("primary-fab");
       button.disabled = true;
 
       try {
         await copyText(value);
         button.classList.add("copied");
-        button.innerHTML = checkIcon + " Ссылка скопирована";
+        button.innerHTML = isFab ? checkIcon : checkIcon + " Ссылка скопирована";
+        if (isFab) button.setAttribute("aria-label", "Основная подписка скопирована");
         showToast("Ссылка скопирована в буфер обмена");
         window.setTimeout(() => {
           button.innerHTML = original;
           button.classList.remove("copied");
           button.disabled = false;
+          if (isFab) button.setAttribute("aria-label", "Скопировать основную подписку");
         }, 1700);
       } catch {
         button.disabled = false;
