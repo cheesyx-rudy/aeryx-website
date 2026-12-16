@@ -72,7 +72,7 @@
 
   /* Section navigation */
   const navLinks=[...document.querySelectorAll("[data-nav]")];
-  const sections=["subscriptions","notice","community"].map(id=>document.getElementById(id)).filter(Boolean);
+  const sections=["subscriptions","server","notice","community"].map(id=>document.getElementById(id)).filter(Boolean);
   function setActiveSection(id){
     navLinks.forEach(link=>{
       const active=link.dataset.nav===id;link.classList.toggle("is-active",active);
@@ -228,4 +228,454 @@
     });
     reducedMotion.addEventListener?.("change",()=>reducedMotion.matches?stopSnow():startSnow());
   }
+})();
+
+/* Browser-generated interactive server model (Sculta WASM + Three.js). */
+(() => {
+  "use strict";
+  const viewport = document.getElementById("server-viewport");
+  if (!viewport) return;
+
+  const loading = document.getElementById("server-loading");
+  const loadError = document.getElementById("server-load-error");
+  const renderStatus = document.getElementById("server-render-status");
+  const powerButton = document.getElementById("server-power-toggle");
+  const powerState = document.getElementById("server-power-state");
+  const powerAction = document.getElementById("server-power-action");
+  const statusPill = document.getElementById("server-status-pill");
+  const statusLabel = document.getElementById("server-status-label");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let three = null;
+  let renderer = null;
+  let scene = null;
+  let camera = null;
+  let controls = null;
+  let modelRoot = null;
+  let animationFrame = 0;
+  let lastFrame = 0;
+  let powerOn = true;
+  let groups = {};
+  let fanGroups = [];
+  let ledMeshes = [];
+  let initialCamera = null;
+  let initialTarget = null;
+  let resizeObserver = null;
+
+  const SCULTA_VERSION = "0.4.7";
+  const WASM_URL = "https://cdn.jsdelivr.net/npm/sculta-3d@" + SCULTA_VERSION + "/wasm/sculta.wasm";
+  const SCULTA_MODULE = "https://cdn.jsdelivr.net/npm/sculta-3d@" + SCULTA_VERSION + "/lib/edge.mjs";
+
+  function modelScript() {
+    const code = [
+      'units("mm")',
+      'def dark(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.075,0.085,0.115)',
+      'def graphite(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.14,0.16,0.21)',
+      'def steel(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.62,0.66,0.73)',
+      'def black(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.035,0.045,0.065)',
+      'def board(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.09,0.25,0.20)',
+      'def pale(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.78,0.81,0.86)',
+      'def green(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.35,0.88,0.59)',
+      'def amber(sx,sy,sz,px,py,pz) = box(sx,sy,sz,at=(px,py,pz)) | color(0.95,0.67,0.28)',
+      '',
+      '# Outer chassis',
+      'case_floor = dark(408,500,24,0,0,18)',
+      'case_left = dark(18,492,690,-205,0,365)',
+      'case_right = dark(18,492,690,205,0,365)',
+      'case_back = graphite(390,18,680,0,241,370)',
+      'case_inner_floor = board(365,440,8,0,8,42)',
+      'case_top_rail_left = steel(22,470,18,-184,5,704)',
+      'case_top_rail_right = steel(22,470,18,184,5,704)',
+      'case_front_left = graphite(22,25,690,-192,-251,365)',
+      'case_front_right = graphite(22,25,690,192,-251,365)',
+      'case_bottom_front = graphite(370,28,30,0,-248,55)',
+      'case_rear_rail = steel(370,12,10,0,231,58)',
+      'foot_1 = black(54,58,20,-158,-184,0)',
+      'foot_2 = black(54,58,20,158,-184,0)',
+      'foot_3 = black(54,58,20,-158,184,0)',
+      'foot_4 = black(54,58,20,158,184,0)',
+      'foot_pad_1 = steel(45,48,8,-158,-184,-13)',
+      'foot_pad_2 = steel(45,48,8,158,-184,-13)',
+      'foot_pad_3 = steel(45,48,8,-158,184,-13)',
+      'foot_pad_4 = steel(45,48,8,158,184,-13)',
+      '',
+      '# Removable upper cover with cooling slots',
+      'cover_shell = graphite(432,526,17,0,0,735)',
+      'cover_front_lip = steel(432,8,7,0,-266,725)',
+      'cover_latch_left = steel(18,26,8,-180,-245,718)',
+      'cover_latch_right = steel(18,26,8,180,-245,718)',
+      'cover_handle = black(92,12,7,0,205,726)',
+      '# Side access panel',
+      'sidepanel_shell = graphite(15,480,660,218,0,365)',
+      'sidepanel_inner_rib = dark(5,435,610,228,0,365)',
+      'sidepanel_handle = steel(7,70,20,230,-150,365)',
+      '',
+      '# Side ventilation on the removable panel',
+    ];
+    for (let i=0;i<18;i++) {
+      const z=170+i*22;
+      code.push('sidepanel_vent_'+(i+1)+' = black(4,5,12,230,110,'+z+')');
+    }
+    for (let i=0;i<12;i++) {
+      const x=-150+i*27;
+      code.push('cover_vent_'+(i+1)+' = black(7,62,3,'+x+',160,744)');
+    }
+    code.push(
+      '',
+      '# Four pull-out storage banks, each containing four drive caddies',
+      'bank1_tray = dark(378,410,12,0,-8,158)',
+      'bank2_tray = dark(378,410,12,0,-8,278)',
+      'bank3_tray = dark(378,410,12,0,-8,398)',
+      'bank4_tray = dark(378,410,12,0,-8,518)'
+    );
+
+    const rows=[158,278,398,518];
+    const xs=[-139,-47,47,139];
+    rows.forEach((z,row)=>{
+      const bank=row+1;
+      code.push(
+        'bank'+bank+'_face = steel(390,17,96,0,-251,'+z+')',
+        'bank'+bank+'_face_shadow = black(376,5,80,0,-262,'+z+')',
+        'bank'+bank+'_rail_left = steel(7,390,10,-186,-13,'+(z-39)+')',
+        'bank'+bank+'_rail_right = steel(7,390,10,186,-13,'+(z-39)+')',
+        'bank'+bank+'_pull = graphite(34,5,9,0,-267,'+(z+34)+')'
+      );
+      xs.forEach((x,col)=>{
+        const id='bank'+bank+'_drive'+(col+1);
+        code.push(
+          id+'_body = dark(82,350,68,'+x+',-52,'+z+')',
+          id+'_front = graphite(82,18,72,'+x+',-244,'+z+')',
+          id+'_trim = steel(78,3,5,'+x+',-255,'+(z+26)+')',
+          id+'_handle = pale(26,5,9,'+(x-15)+',-257,'+(z+3)+')',
+          id+'_label = steel(22,3,8,'+(x+13)+',-257,'+(z-21)+')',
+          id+'_vent1 = black(5,3,23,'+(x-27)+',-257,'+(z-2)+')',
+          id+'_vent2 = black(5,3,23,'+(x-19)+',-257,'+(z-2)+')',
+          id+'_vent3 = black(5,3,23,'+(x-11)+',-257,'+(z-2)+')',
+          'led_'+bank+'_'+(col+1)+' = green(6,4,6,'+(x+30)+',-260,'+(z-25)+')'
+        );
+      });
+    });
+
+    code.push(
+      '',
+      '# Front control strip and I/O connectors',
+      'io_strip = steel(385,14,49,0,-255,640)',
+      'io_screen = black(60,4,18,-120,-265,641)',
+      'io_power_key = graphite(18,5,18,-165,-265,641)',
+      'io_usb_1 = black(20,5,11,-52,-265,641)',
+      'io_usb_2 = black(20,5,11,-22,-265,641)',
+      'io_usb_3 = black(20,5,11,8,-265,641)',
+      'io_usb_4 = black(20,5,11,38,-265,641)',
+      'led_power = green(7,4,7,166,-264,642)',
+      'io_label = pale(52,3,5,115,-264,626)',
+      '',
+      '# Lower intake grille',
+      'intake_frame = black(366,8,62,0,-255,91)'
+    );
+    for(let i=0;i<20;i++){
+      const x=-164+i*17.25;
+      code.push('intake_slot_'+(i+1)+' = steel(6,3,43,'+x+',-261,91)');
+    }
+
+    code.push(
+      '',
+      '# Internal motherboard and components, exposed when the top panel is lifted',
+      'mainboard = board(334,420,9,0,32,120)',
+      'mainboard_edge = steel(340,7,5,0,32,128)',
+      'controller_chip = black(50,50,12,0,20,135)',
+      'controller_label = steel(30,18,2,0,20,142)',
+      'cpu1_socket = black(94,94,8,-78,105,143)',
+      'cpu2_socket = black(94,94,8,78,105,143)',
+      'cpu1 = steel(68,68,12,-78,105,153)',
+      'cpu2 = steel(68,68,12,78,105,153)',
+      'cpu1_heatsink = pale(94,92,35,-78,105,178)',
+      'cpu2_heatsink = pale(94,92,35,78,105,178)',
+      'cpu1_heatsink_top = steel(90,88,4,-78,105,198)',
+      'cpu2_heatsink_top = steel(90,88,4,78,105,198)',
+      'psu_body = dark(92,152,90,142,144,195)',
+      'psu_face = steel(94,10,84,142,65,195)',
+      'psu_grille = black(58,3,48,142,58,195)',
+      'riser_card = board(10,250,104,-155,70,188)',
+      'network_card = steel(12,190,45,158,20,160)',
+      'network_port = black(8,24,24,167,-62,165)'
+    );
+    for(let i=0;i<6;i++){
+      const y=-65+i*42;
+      code.push(
+        'ram_'+(i+1)+'_board = board(17,30,90,'+(-150+i*60)+','+y+',185)',
+        'ram_'+(i+1)+'_top = steel(18,26,7,'+(-150+i*60)+','+y+',232)'
+      );
+    }
+    for(let f=1;f<=2;f++){
+      const x=f===1?-82:82;
+      code.push(
+        'fan'+f+'_ring = cyl(48,10,segs=32,at=('+x+',-105,255)) | color(0.12,0.14,0.19)',
+        'fan'+f+'_hub = cyl(15,12,segs=24,at=('+x+',-105,263)) | color(0.63,0.68,0.76)',
+        'fan'+f+'_blade_a = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,25) | color(0.37,0.42,0.51)',
+        'fan'+f+'_blade_b = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,115) | color(0.37,0.42,0.51)',
+        'fan'+f+'_blade_c = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,205) | color(0.37,0.42,0.51)',
+        'fan'+f+'_blade_d = box(8,34,4,at=('+x+',-105,265)) | rot(0,0,295) | color(0.37,0.42,0.51)'
+      );
+    }
+    code.push(
+      'board_status_led = green(6,4,6,-145,205,140)',
+      'board_diag_chip = black(34,34,7,130,-120,140)',
+      'board_diag_label = steel(20,20,2,130,-120,145)'
+    );
+
+    return code.join("\n");
+  }
+
+  function setStatus(on) {
+    powerOn = on;
+    powerButton?.setAttribute("aria-pressed", String(on));
+    if (powerState) powerState.textContent = on ? "Включено" : "Выключено";
+    if (powerAction) powerAction.textContent = on ? "Выключить" : "Включить";
+    if (statusPill) statusPill.dataset.power = on ? "on" : "off";
+    if (statusLabel) statusLabel.textContent = on ? "Система активна" : "Питание отключено";
+    ledMeshes.forEach(mesh => {
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      materials.forEach(material => {
+        material.color?.set(on ? 0x55df99 : 0x29352f);
+        material.emissive?.set(on ? 0x35cc82 : 0x000000);
+        material.emissiveIntensity = on ? 0.95 : 0;
+      });
+    });
+  }
+
+  function setGroupButton(key, open) {
+    const button = document.querySelector('[data-server-bay="' + key + '"]');
+    if (!button) return;
+    button.setAttribute("aria-pressed", String(open));
+    const arrow = button.querySelector(".server-control-arrow");
+    if (arrow) arrow.textContent = open ? "↙" : "↗";
+  }
+
+  function toggleBank(key) {
+    const group = groups[key];
+    if (!group) return;
+    const open = !group.userData.open;
+    group.userData.open = open;
+    group.position.z = open ? 112 : 0;
+    setGroupButton(key, open);
+  }
+
+  function toggleCover() {
+    const group=groups.cover;
+    if(!group)return;
+    const open=!group.userData.open;
+    group.userData.open=open;
+    group.position.y=open?118:0;
+    const button=document.getElementById("server-cover-toggle");
+    button?.setAttribute("aria-pressed",String(open));
+    const label=document.getElementById("server-cover-label");
+    if(label)label.textContent=open?"Вернуть крышку":"Снять панель";
+  }
+
+  function toggleSide() {
+    const group=groups.sidepanel;
+    if(!group)return;
+    const open=!group.userData.open;
+    group.userData.open=open;
+    group.position.x=open?142:0;
+    const button=document.getElementById("server-side-toggle");
+    button?.setAttribute("aria-pressed",String(open));
+    const label=document.getElementById("server-side-label");
+    if(label)label.textContent=open?"Установить панель":"Открыть доступ";
+  }
+
+  async function loadModel() {
+    if(animationFrame)cancelAnimationFrame(animationFrame);
+    if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
+    if(resizeObserver){resizeObserver.disconnect();resizeObserver=null;}
+    if(loading)loading.hidden=false;
+    if(loadError)loadError.hidden=true;
+    if(renderStatus)renderStatus.textContent="Генерация геометрии…";
+    groups={};fanGroups=[];ledMeshes=[];
+    try {
+      const [THREE, orbitModule, loaderModule, scultaModule] = await Promise.all([
+        import("three"),
+        import("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js"),
+        import("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js"),
+        import(SCULTA_MODULE)
+      ]);
+      three=THREE;
+      const {OrbitControls}=orbitModule;
+      const {GLTFLoader}=loaderModule;
+      if(renderStatus)renderStatus.textContent="Sculta · строим корпус";
+      const wasmResponse=await fetch(WASM_URL,{mode:"cors",cache:"force-cache"});
+      if(!wasmResponse.ok)throw new Error("Sculta WASM: HTTP "+wasmResponse.status);
+      const engine=await scultaModule.loadSculta(wasmResponse);
+      const session=engine.createSession();
+      let glbBytes;
+      try {
+        session.setUnit("mm");
+        const observation=session.eval(modelScript(),{strict:true});
+        if(observation && observation.error)throw new Error(observation.error);
+        glbBytes=session.exportSceneBytes();
+      } finally {
+        session.free();
+      }
+      if(renderStatus)renderStatus.textContent="Загружаем 3D-сцену";
+      const buffer=glbBytes.buffer.slice(glbBytes.byteOffset,glbBytes.byteOffset+glbBytes.byteLength);
+      const gltf=await new GLTFLoader().parseAsync(buffer,"");
+      if(scene)scene.clear();
+      scene=new THREE.Scene();
+      scene.background=new THREE.Color(0x0d111a);
+      scene.fog=new THREE.Fog(0x0d111a,1500,3300);
+
+      camera=new THREE.PerspectiveCamera(38,1,1,5000);
+      camera.position.set(890,690,1120);
+      camera.lookAt(0,350,0);
+
+      renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+      renderer.outputColorSpace=THREE.SRGBColorSpace;
+      renderer.toneMapping=THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure=1.25;
+      renderer.shadowMap.enabled=true;
+      renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+      viewport.appendChild(renderer.domElement);
+
+      const hemi=new THREE.HemisphereLight(0xc9d7ff,0x293044,2.1);
+      scene.add(hemi);
+      const key=new THREE.DirectionalLight(0xf2f1ff,3.0);
+      key.position.set(650,1050,760);
+      key.castShadow=true;
+      key.shadow.mapSize.set(1024,1024);
+      scene.add(key);
+      const fill=new THREE.DirectionalLight(0x8dbfe6,1.5);
+      fill.position.set(-850,480,-420);
+      scene.add(fill);
+      const rim=new THREE.PointLight(0x9888ff,95,1600);
+      rim.position.set(-380,520,380);
+      scene.add(rim);
+
+      const grid=new THREE.GridHelper(1400,28,0x3d4760,0x222b3c);
+      grid.position.y=-2;
+      if(Array.isArray(grid.material)){grid.material.forEach(m=>{m.transparent=true;m.opacity=.33;});}
+      else{grid.material.transparent=true;grid.material.opacity=.33;}
+      scene.add(grid);
+
+      modelRoot=gltf.scene;
+      modelRoot.traverse(node=>{
+        if(node.isMesh){
+          node.castShadow=true;
+          node.receiveShadow=true;
+          node.userData.originalMaterial=node.material;
+        }
+      });
+      scene.add(modelRoot);
+      modelRoot.updateMatrixWorld(true);
+
+      function makeMotionGroup(key,prefix){
+        const nodes=[];
+        modelRoot.traverse(node=>{
+          if(node.isMesh && node.name.toLowerCase().startsWith(prefix))nodes.push(node);
+        });
+        if(!nodes.length)return null;
+        const group=new THREE.Group();
+        group.name=key+"_motion";
+        modelRoot.add(group);
+        nodes.forEach(node=>group.attach(node));
+        group.userData.open=false;
+        return group;
+      }
+      for(let i=1;i<=4;i++)groups["bank"+i]=makeMotionGroup("bank"+i,"bank"+i+"_");
+      groups.cover=makeMotionGroup("cover","cover_");
+      groups.sidepanel=makeMotionGroup("sidepanel","sidepanel_");
+      fanGroups=["fan1_","fan2_"].map((p,i)=>makeMotionGroup("fan"+(i+1),p)).filter(Boolean);
+
+      modelRoot.traverse(node=>{
+        if(!node.isMesh)return;
+        const name=node.name.toLowerCase();
+        if(name.startsWith("led_")||name==="board_status_led")ledMeshes.push(node);
+        const prefixes=["bank1_","bank2_","bank3_","bank4_"];
+        const bank=prefixes.find(p=>name.startsWith(p));
+        if(bank)node.userData.control=bank.slice(0,-1);
+        if(name.startsWith("cover_"))node.userData.control="cover";
+        if(name.startsWith("sidepanel_"))node.userData.control="sidepanel";
+      });
+      setStatus(powerOn);
+
+      controls=new OrbitControls(camera,renderer.domElement);
+      controls.enableDamping=true;
+      controls.dampingFactor=.065;
+      controls.enablePan=true;
+      controls.minDistance=620;
+      controls.maxDistance=1900;
+      controls.maxPolarAngle=Math.PI*.49;
+      controls.target.set(0,350,0);
+      controls.update();
+      initialCamera=camera.position.clone();
+      initialTarget=controls.target.clone();
+
+      function resize(){
+        if(!renderer||!camera)return;
+        const rect=viewport.getBoundingClientRect();
+        const width=Math.max(1,rect.width);
+        const height=Math.max(1,rect.height);
+        renderer.setSize(width,height,false);
+        camera.aspect=width/height;
+        camera.updateProjectionMatrix();
+      }
+      resizeObserver=new ResizeObserver(resize);
+      resizeObserver.observe(viewport);
+      resize();
+
+      const raycaster=new THREE.Raycaster();
+      const pointer=new THREE.Vector2();
+      let pointerDown=null;
+      renderer.domElement.addEventListener("pointerdown",event=>{pointerDown={x:event.clientX,y:event.clientY};});
+      renderer.domElement.addEventListener("pointerup",event=>{
+        if(!pointerDown||Math.hypot(event.clientX-pointerDown.x,event.clientY-pointerDown.y)>5){pointerDown=null;return;}
+        const rect=renderer.domElement.getBoundingClientRect();
+        pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+        pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+        raycaster.setFromCamera(pointer,camera);
+        const hit=raycaster.intersectObject(modelRoot,true)[0];
+        pointerDown=null;
+        if(!hit)return;
+        const action=hit.object.userData.control;
+        if(action?.startsWith("bank"))toggleBank(action);
+        else if(action==="cover")toggleCover();
+        else if(action==="sidepanel")toggleSide();
+      });
+
+      if(loading)loading.hidden=true;
+      if(renderStatus)renderStatus.textContent="Sculta WASM · модель готова";
+      lastFrame=0;
+      const tick=time=>{
+        animationFrame=requestAnimationFrame(tick);
+        const delta=lastFrame?Math.min((time-lastFrame)/1000,.05):0;
+        lastFrame=time;
+        if(powerOn&&!reducedMotion.matches){
+          fanGroups.forEach((fan,index)=>{fan.rotation.y+=(index===0?1:-1)*delta*15;});
+        }
+        controls.update();
+        renderer.render(scene,camera);
+      };
+      animationFrame=requestAnimationFrame(tick);
+    } catch(error) {
+      console.error("Aeryx 3D server model:",error);
+      if(loading)loading.hidden=true;
+      if(loadError)loadError.hidden=false;
+      if(renderStatus)renderStatus.textContent="Не удалось загрузить модель";
+    }
+  }
+
+  powerButton?.addEventListener("click",()=>setStatus(!powerOn));
+  document.querySelectorAll("[data-server-bay]").forEach(button=>{
+    button.addEventListener("click",()=>toggleBank(button.dataset.serverBay));
+  });
+  document.getElementById("server-cover-toggle")?.addEventListener("click",toggleCover);
+  document.getElementById("server-side-toggle")?.addEventListener("click",toggleSide);
+  document.getElementById("server-reset-view")?.addEventListener("click",()=>{
+    if(!camera||!controls||!initialCamera)return;
+    camera.position.copy(initialCamera);
+    controls.target.copy(initialTarget);
+    controls.update();
+  });
+  document.getElementById("server-retry")?.addEventListener("click",loadModel);
+  loadModel();
 })();
